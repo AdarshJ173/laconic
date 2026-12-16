@@ -146,6 +146,17 @@ impl<'m> Session<'m> {
         self.pos = 0;
     }
 
+    /// Rewind to `pos` consumed symbols, keeping the KV cache for positions
+    /// before it. Stepping onward gives exactly the logits a fresh session
+    /// fed the same symbols would give.
+    ///
+    /// # Panics
+    /// If `pos` is beyond the current position.
+    pub fn truncate(&mut self, pos: usize) {
+        assert!(pos <= self.pos, "cannot rewind forward");
+        self.pos = pos;
+    }
+
     /// Number of symbols consumed so far.
     pub fn position(&self) -> usize {
         self.pos

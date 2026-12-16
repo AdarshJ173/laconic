@@ -70,6 +70,11 @@ pub struct Codec<'m> {
     total: u32,
     tag: u8,
     max_len: usize,
+    /// The last text walked and the `(cum, freq)` of each of its bytes and
+    /// of EOS. The session still holds that text's KV cache, so a new text
+    /// sharing a prefix only pays for the bytes after it (live typing).
+    seen: Vec<u8>,
+    ranges: Vec<(u32, u32)>,
 }
 
 impl<'m> Codec<'m> {
@@ -81,6 +86,8 @@ impl<'m> Codec<'m> {
             total: 1 << PROB_BITS,
             tag: (model.hash & 0x3F) as u8,
             max_len: model.config.ctx - 1,
+            seen: Vec::new(),
+            ranges: Vec::new(),
         }
     }
 
@@ -101,19 +108,31 @@ impl<'m> Codec<'m> {
 
     /// Visit the frequency `(cum, freq)` the model assigns to every symbol of
     /// `text` followed by EOS.
+    ///
+    /// Work is shared with the previous call: only bytes after the common
+    /// prefix are run through the model. The result is bit-identical to a
+    /// fresh walk because each step depends only on earlier positions.
     fn walk(&mut self, text: &[u8], mut visit: impl FnMut(u32, u32, u32)) {
-        self.session.reset();
-        let mut logits = self.session.step(BOS);
-        for &b in text {
+        let k = self.seen.iter().zip(text).take_while(|(a, b)| a == b).count();
+        let k = k.min(self.session.position().saturating_sub(1));
+        self.seen.truncate(k);
+        self.ranges.truncate(k);
+        // Regenerate the logits that predict byte k: rewind to just before
+        // its predecessor (BOS when k == 0) and step it again.
+        self.session.truncate(k);
+        let mut logits = self.session.step(if k == 0 { BOS } else { text[k - 1] as u16 });
+        for &b in &text[k..] {
             self.cdf.set_from_logits(logits, self.total);
-            let (c, f) = self.cdf.range(b as usize);
-            visit(c, f, self.total);
+            self.ranges.push(self.cdf.range(b as usize));
+            self.seen.push(b);
             // Step after every byte, the last included: its logits code EOS.
             logits = self.session.step(b as u16);
         }
         self.cdf.set_from_logits(logits, self.total);
-        let (c, f) = self.cdf.range(EOS as usize);
-        visit(c, f, self.total);
+        let eos = self.cdf.range(EOS as usize);
+        for &(c, f) in self.ranges.iter().chain(core::iter::once(&eos)) {
+            visit(c, f, self.total);
+        }
     }
 
     /// Encode `text` as a bare payload.
@@ -128,6 +147,8 @@ impl<'m> Codec<'m> {
     pub fn decode_bare(&mut self, payload: &[u8]) -> Result<Vec<u8>, CodecError> {
         let mut dec = Decoder::new(payload);
         let mut out = Vec::new();
+        self.seen.clear();
+        self.ranges.clear();
         self.session.reset();
         let mut logits = self.session.step(BOS);
         loop {
@@ -230,6 +251,42 @@ mod tests {
         for t in texts() {
             let p = c.encode_bare(t.as_bytes()).unwrap();
             assert_eq!(c.decode_bare(&p).unwrap(), t.as_bytes(), "text {t:?}");
+        }
+    }
+
+    /// Typing, deleting and editing in the middle must give exactly the bytes a
+    /// fresh codec gives, although the warm codec only recomputes the suffix.
+    #[test]
+    fn incremental_walk_matches_fresh() {
+        let bytes = random_model_bytes(32, 2, 4, 64, 96, 11);
+        let model = Model::parse(&bytes).unwrap();
+        let mut warm = Codec::new(&model);
+        let mut text: Vec<u8> = Vec::new();
+        let mut s = 99u64;
+        let mut rnd = |n: u64| {
+            s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (s >> 33) % n
+        };
+        for step in 0..400 {
+            match rnd(6) {
+                0 | 1 | 2 if text.len() < 90 => text.push(b"aei ou,.xyz"[rnd(11) as usize]),
+                3 => {
+                    text.pop();
+                }
+                4 if !text.is_empty() => {
+                    let i = rnd(text.len() as u64) as usize;
+                    text[i] = b'#';
+                }
+                _ => text.truncate(rnd(text.len() as u64 + 1) as usize),
+            }
+            let mut fresh = Codec::new(&model);
+            let want = fresh.encode_bare(&text).unwrap();
+            assert_eq!(warm.encode_bare(&text).unwrap(), want, "step {step}");
+            assert_eq!(warm.frequencies(&text).unwrap(), fresh.frequencies(&text).unwrap());
+            if step % 50 == 0 {
+                // decoding resets the warm state; it must stay correct after
+                assert_eq!(warm.decode_bare(&want).unwrap(), text);
+            }
         }
     }
 
