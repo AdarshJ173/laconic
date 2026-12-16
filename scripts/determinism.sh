@@ -17,6 +17,12 @@ for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu s390x-unknown-linux-
     echo "FAIL  $t"; echo "$out" | tail -20; fail=1
   fi
 done
+# same host, baseline SSE2 codegen instead of the default AVX2: SIMD width must not matter
+if out=$(RUSTFLAGS="-C target-cpu=x86-64" cargo test -q -p laconic-core --target-dir target/x86-64-v1 2>&1); then
+  echo "PASS  x86_64 baseline (SSE2)  $(echo "$out" | grep -c 'test result: ok') suites"
+else
+  echo "FAIL  x86_64 baseline (SSE2)"; echo "$out" | tail -20; fail=1
+fi
 if cargo build -q -p laconic-core --no-default-features --release --target thumbv7em-none-eabihf; then
   echo "PASS  thumbv7em-none-eabihf  (no_std build)"
 else

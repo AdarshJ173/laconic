@@ -117,6 +117,7 @@ pub struct Session<'m> {
     hid: Vec<i32>,
     q8: Vec<i8>,
     w: Vec<u64>,
+    acc: Vec<i64>,
     logits: Vec<i32>,
 }
 
@@ -137,6 +138,7 @@ impl<'m> Session<'m> {
             hid: vec![0; c.d_ff],
             q8: vec![0; d.max(c.d_ff)],
             w: vec![0; c.ctx],
+            acc: vec![0; d / c.n_head],
             logits: vec![0; c.vocab_out],
         }
     }
@@ -220,12 +222,19 @@ impl<'m> Session<'m> {
                 for t in 0..=p {
                     self.w[t] = (self.w[t] << 24) / sum;
                 }
-                for i in 0..dh {
-                    let mut acc: i64 = 0;
-                    for t in 0..=p {
-                        acc += self.w[t] as i64 * self.vc[base + t * d + h * dh + i] as i64;
+                // row-major over the value cache (contiguous reads); integer sums
+                // are order-independent, so this equals the column-wise loop exactly
+                let acc = &mut self.acc[..dh];
+                acc.iter_mut().for_each(|a| *a = 0);
+                for t in 0..=p {
+                    let wt = self.w[t] as i64;
+                    let v = &self.vc[base + t * d + h * dh..base + t * d + (h + 1) * dh];
+                    for (a, &x) in acc.iter_mut().zip(v) {
+                        *a += wt * x as i64;
                     }
-                    self.att[h * dh + i] = ((acc + (1 << 23)) >> 24) as i32;
+                }
+                for (o, &a) in self.att[h * dh..(h + 1) * dh].iter_mut().zip(acc.iter()) {
+                    *o = ((a + (1 << 23)) >> 24) as i32;
                 }
             }
             let q8 = &mut self.q8[..d];
