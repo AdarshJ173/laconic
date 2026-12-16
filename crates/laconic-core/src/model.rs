@@ -287,3 +287,90 @@ impl<'a> Model<'a> {
                 .sum::<usize>()
     }
 }
+
+/// Build a valid `.lcm` file with random weights (for tests and benchmarks).
+///
+/// The model is useless as a predictor, but encoding then decoding must still be
+/// lossless, which makes it ideal for exercising the full codec path.
+pub fn random_model_bytes(
+    d: usize,
+    n_layer: usize,
+    n_head: usize,
+    d_ff: usize,
+    ctx: usize,
+    seed: u64,
+) -> Vec<u8> {
+    let mut s = seed;
+    let mut next = move || {
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = s;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    };
+    let mut out = Vec::new();
+    out.extend_from_slice(MAGIC);
+    out.push(1);
+    out.push(0);
+    for v in [d, n_layer, n_head, d_ff, ctx, 258, 257] {
+        out.extend_from_slice(&(v as u16).to_le_bytes());
+    }
+    out.extend_from_slice(&42950u32.to_le_bytes()); // eps = 1e-5
+    let mut mat = |rows: usize, cols: usize, out: &mut Vec<u8>| {
+        out.extend_from_slice(&(rows as u32).to_le_bytes());
+        out.extend_from_slice(&(cols as u32).to_le_bytes());
+        out.push(36);
+        // scale ~ 1/(127*sqrt(cols)) real => mantissa 2^36 / (127 * sqrt(cols))
+        let isq = crate::fixed::isqrt_u128(cols as u128).max(1) as u64;
+        let sc = ((1u64 << 36) / (127 * isq)) as u32;
+        for _ in 0..rows {
+            out.extend_from_slice(&sc.to_le_bytes());
+        }
+        for _ in 0..rows * cols {
+            out.push((next() % 255) as u8 ^ 0x80);
+        }
+    };
+    mat(258, d, &mut out);
+    mat(ctx, d, &mut out);
+    for _ in 0..n_layer {
+        mat(3 * d, d, &mut out);
+        mat(d, d, &mut out);
+        mat(d_ff, d, &mut out);
+        mat(d, d_ff, &mut out);
+    }
+    mat(257, d, &mut out);
+    let h = fnv1a64(&out);
+    out.extend_from_slice(&h.to_le_bytes());
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_random_model() {
+        let b = random_model_bytes(32, 2, 4, 64, 40, 1);
+        let m = Model::parse(&b).unwrap();
+        assert_eq!(m.config.d_model, 32);
+        assert_eq!(m.layers.len(), 2);
+        assert_eq!(
+            m.n_params(),
+            258 * 32 + 40 * 32 + 257 * 32 + 2 * (3 * 32 * 32 + 32 * 32 + 2 * 64 * 32)
+        );
+    }
+
+    #[test]
+    fn rejects_corruption() {
+        let mut b = random_model_bytes(16, 1, 2, 32, 8, 2);
+        assert!(Model::parse(&b).is_ok());
+        b[40] ^= 1;
+        assert_eq!(Model::parse(&b).unwrap_err(), ModelError::HashMismatch);
+        assert_eq!(
+            Model::parse(b"nope-nope-nope").unwrap_err(),
+            ModelError::BadMagic
+        );
+        let short = random_model_bytes(16, 1, 2, 32, 8, 2);
+        assert!(Model::parse(&short[..short.len() / 2]).is_err());
+    }
+}

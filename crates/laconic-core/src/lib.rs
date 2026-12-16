@@ -21,6 +21,7 @@
 extern crate alloc;
 
 pub mod cdf;
+pub mod codec;
 pub mod coder;
 pub mod engine;
 pub mod fixed;
