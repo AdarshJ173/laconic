@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laconic</title>
+<meta name="claude:search" content="Laconic is a neural text codec: a tiny integer-only language model plus an arithmetic coder that shrinks short messages for SMS, satellite and LoRa links. Type a message in any language and watch each character's information content, the compressed payload, its SMS armour and the bytes saved, all computed in the browser with WebAssembly. Bold international-orange poster style with live charts of bytes per meaning across 56 languages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--or:light-dark(#ff4f00,#ff5f1a);--bg:light-dark(#ffffff,#120b08);--ink:light-dark(#141110,#f4eee9);
+--mute:light-dark(#6b625c,#a99d94);--card:light-dark(#ffffff,#1d1410);--line:light-dark(#e6dfd9,#3a2c24);
+--hero:light-dark(#ff4f00,#2a130a);--heroink:light-dark(#140a05,#ffe9dc);--soft:light-dark(#f6f2ee,#1a110c);
+--deep:light-dark(#141110,#050302);--deepink:#f4eee9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:24px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+button,select,textarea,input{font:inherit;color:inherit}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--hero);color:var(--heroink);padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--heroink) 18%,transparent)}
+nav .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav b{font:800 28px/1 "Barlow Condensed",sans-serif;margin-right:auto}
+nav a{text-decoration:none;font-weight:600;padding:8px 2px}
+nav a:hover{text-decoration:underline}
+.hero{background:var(--hero);color:var(--heroink)}
+.lede{font-size:clamp(18px,2vw,22px);max-width:60ch}
+.demo{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(16px,2.4vw,32px);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);margin-top:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:17px;background:var(--soft);resize:vertical;min-height:84px}
+.ink{font:500 clamp(24px,3.4vw,40px)/1.35 Barlow,system-ui,sans-serif;margin:18px 0 6px;word-break:break-word;min-height:1.4em}
+.ink span{transition:opacity .15s}
+.ink .hot{color:var(--or)}
+.next{color:var(--mute);font-size:15px;min-height:1.5em}
+.next code{background:var(--soft);border-radius:6px;padding:1px 6px;margin-right:2px;color:var(--ink)}
+.meters{margin:22px 0 8px;display:grid;gap:10px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.track{position:relative;height:30px;background:var(--soft);border-radius:6px}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--mute);transition:width .25s}
+.meter.lc .fill{background:var(--or)}
+.tick{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink);opacity:.5}
+.tick i{position:absolute;bottom:100%;left:4px;font:600 12px/1.6 Barlow,sans-serif;font-style:normal;white-space:nowrap}
+.meter b{text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:30px}
+.fig{border-top:3px solid var(--ink);padding-top:10px}
+.fig strong{display:block;font:800 clamp(30px,3.6vw,44px)/1 "Barlow Condensed",sans-serif}
+.fig strong em{font-style:normal;color:var(--or)}
+.fig span{color:var(--mute);font-size:14px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin-top:22px}
+.out pre{margin:0;background:var(--deep);color:var(--deepink);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-all;font:15px/1.5 "JetBrains Mono",monospace;min-height:52px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--mute)}
+.models{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,4vw,56px);align-items:start}
+.status{font-weight:600}
+.ok{color:light-dark(#0a7a3d,#5fd38d)}.bad{color:light-dark(#c0141c,#ff6b6b)}
+.dark{background:var(--deep);color:var(--deepink)}
+.dark .small{color:#b9ada4}
+.eq{display:grid;gap:4px;margin-top:18px}
+.eqr{display:grid;grid-template-columns:9em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.eqr .bars{display:grid;gap:2px}
+.eqr .u,.eqr .l{height:9px;border-radius:3px}
+.eqr .u{background:#6b625c}.eqr .l{background:var(--or)}
+.eqr b{font:700 16px/1 "Barlow Condensed",sans-serif;text-align:right}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:14px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.big{font:800 clamp(56px,9vw,120px)/.95 "Barlow Condensed",sans-serif;color:var(--or)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:20px}
+.step{border-top:3px solid var(--or);padding-top:12px}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.golden li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid #3a2c24}
+.golden{list-style:none;padding:0;margin:16px 0 0}
+.golden code{font-size:13px}
+footer{background:var(--hero);color:var(--heroink)}
+@media(max-width:600px){.meter{grid-template-columns:5.5em minmax(0,1fr) 4.5em}.eqr{grid-template-columns:6.5em minmax(0,1fr) 3.6em}nav a{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="band"><div class="wrap"><b>laconic</b><a href="#try">Try it</a><a href="#receive">Receive</a><a href="#languages">Every language</a><a href="#same">Same bits everywhere</a><a href="#how">How it works</a><a href="#numbers">Numbers</a></div></nav>
+
+<section id="try" class="band hero"><div class="wrap">
+<h1>Laconic</h1>
+<p class="lede">A tiny language model and an arithmetic coder that send a message in a fraction of the bytes, over the links that charge by the byte: SMS, satellite messengers, LoRa mesh radio. Every language, any device, bit-identical everywhere.</p>
+<div class="demo" aria-live="polite">
+ <div class="row" id="chips" role="group" aria-label="Sample messages"></div>
+ <p class="small" style="margin:8px 0 10px">Sample messages; type your own.</p>
+ <label for="msg" class="small">Message</label>
+ <textarea id="msg" rows="3" spellcheck="false"></textarea>
+ <div class="ink" id="ink" aria-label="Message shaded by information content"></div>
+ <div class="next" id="next"></div>
+ <p class="small">Ink is information: faint letters were predictable and cost almost nothing; dark ones carried the news. Orange marks a character the model found surprising.</p>
+ <div class="meters" style="padding-top:18px">
+  <div class="meter"><span>UTF-8 text</span><div class="track"><div class="fill" id="fu"></div><div id="ticks"></div></div><b id="bu">0 B</b></div>
+  <div class="meter lc"><span>Laconic</span><div class="track"><div class="fill" id="fl"></div></div><b id="bl">0 B</b></div>
+ </div>
+ <div class="figs">
+  <div class="fig"><strong id="gRatio">–</strong><span>smaller than UTF-8 text</span></div>
+  <div class="fig"><strong id="gSms">–</strong><span>SMS needed, plain text → Laconic armour</span></div>
+  <div class="fig"><strong id="gIri">–</strong><span>Iridium SBD credits (50-byte units)</span></div>
+  <div class="fig"><strong id="gLora">–</strong><span>LoRa airtime at SF12, 125 kHz</span></div>
+ </div>
+ <div class="out">
+  <pre id="armor" aria-label="Payload as SMS text"></pre>
+  <button class="btn" id="copy" type="button">Copy</button>
+ </div>
+ <p class="small" id="armorNote" style="margin-top:8px"></p>
+ <div class="models" role="group" aria-label="Model" id="models"></div>
+ <p class="small" id="modelInfo" style="margin-top:8px">Loading the model…</p>
+</div>
+</div></section>
+
+<section id="receive" class="band"><div class="wrap grid2">
+<div>
+<h2>Receive it on the other side</h2>
+<p>The payload is plain GSM text, so it travels through any SMS app, satellite messenger or chat. Paste it here, or anywhere the same model runs, and the exact original comes back: every byte, every accent, every emoji. Nothing is approximated, nothing is sent to a server.</p>
+<p class="small">The first character of the payload names the model, so a message is never silently decoded with the wrong one.</p>
+</div>
+<div>
+<label for="rx" class="small">Received text</label>
+<textarea id="rx" rows="3" spellcheck="false" placeholder="Paste Laconic SMS text"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="rxGo" type="button">Decode</button><button class="btn alt" id="rxUse" type="button">Use the payload above</button></div>
+<p class="ink" id="rxOut" style="font-size:24px"></p>
+<p class="status" id="rxStatus"></p>
+</div>
+</div></section>
+
+<section id="languages" class="band dark"><div class="wrap">
+<h2 id="eqTitle">The same meaning should cost the same in every language</h2>
+<p id="eqLede">UTF-8 charges two to three times more for a sentence in Tamil, Hindi or Amharic than for the same sentence in English. Laconic learns each script's statistics and closes most of that gap.</p>
+<div class="key"><span><i style="background:#6b625c"></i>UTF-8 bytes</span><span><i style="background:var(--or)"></i>Laconic bytes</span></div>
+<div class="eq" id="eq"></div>
+<p class="small" id="eqNote" style="margin-top:14px"></p>
+</div></section>
+
+<section id="same" class="band"><div class="wrap grid2">
+<div>
+<h2>Same bits on every machine</h2>
+<p>Arithmetic coding only works if sender and receiver compute exactly the same probabilities. Floating point does not promise that across chips, compilers or GPUs, so Laconic's transformer runs on integers only: int8 weights, Q16.16 activations, integer softmax and square root, every rounding written down.</p>
+<p>Your browser just ran the engine on the messages on the right and hashed every number it produced. The same hashes are asserted by the test suite on x86-64, ARM64, big-endian IBM Z and WebAssembly.</p>
+<div class="big" id="sameScore">…</div>
+<p class="small" id="sameNote"></p>
+</div>
+<ul class="golden" id="golden"></ul>
+</div></section>
+
+<section id="how" class="band" style="background:var(--soft)"><div class="wrap">
+<h2>How it works</h2>
+<div class="steps">
+<div class="step"><h3>Predict</h3><p>A small transformer reads the message one byte at a time and gives a probability to every possible next byte. It was trained on short messages in more than a hundred languages, so it expects what people actually write.</p></div>
+<div class="step"><h3>Code</h3><p>An arithmetic coder spends −log₂ p bits on each byte: a letter the model saw coming costs a fraction of a bit, a surprise costs many. A message is as long as its information, not its characters.</p></div>
+<div class="step"><h3>Reproduce</h3><p>The receiver runs the identical integer model and walks the same probabilities backwards. Because every operation is exact integer arithmetic, a phone, a laptop and a microcontroller agree to the last bit.</p></div>
+<div class="step"><h3>Never worse</h3><p>One header byte records the mode. If the model cannot beat the raw text, the text is sent as it is: a payload is never more than one byte longer than the message.</p></div>
+</div>
+</div></section>
+
+<section id="numbers" class="band"><div class="wrap">
+<h2 id="numTitle">Against the alternatives</h2>
+<p>Average payload per message, in bytes, from real encoders on held-out messages the model never saw in training. Every Laconic payload was decoded back and checked byte for byte.</p>
+<div class="scroll"><table id="numTable"></table></div>
+<p class="small" id="numNote" style="margin-top:12px"></p>
+</div></section>
+
+<footer class="band"><div class="wrap grid2">
+<div><h3>laconic</h3><p>Rust core with no dependencies and no unsafe code, runs without an operating system (no_std) down to Cortex-M4 microcontrollers. 78 KB of WebAssembly here. Apache-2.0.</p></div>
+<div><p class="small" style="color:inherit">When Philip II of Macedon threatened Sparta, “If I invade Laconia, I will raze Sparta”, the Spartans answered with one word: “If.”</p></div>
+</div></footer>
+
+<script type="module">
+{
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const MODELS = window.LACONIC_MODELS || [
+  { id: "small", label: "Small", file: "models/small.lcm", note: "phones and browsers" },
+];
+const SAMPLES = [
+  ["English", "Trapped above the north ridge with 2 others, one has a broken ankle. We have water for a day. Need evacuation."],
+  ["हिन्दी", "हम तीन लोग पुल के पास फंसे हैं, पानी बढ़ रहा है। कृपया मदद भेजें।"],
+  ["Kiswahili", "Tuko watatu karibu na daraja, maji yanaongezeka. Tafadhali tumeni msaada."],
+  ["العربية", "نحن ثلاثة أشخاص عالقون قرب الجسر والمياه ترتفع. أرسلوا المساعدة من فضلكم."],
+  ["中文", "我们三个人被困在桥边，水位在上涨，请派人救援。"],
+  ["Español", "Somos tres personas atrapadas cerca del puente, el agua está subiendo. Envíen ayuda por favor."],
+  ["தமிழ்", "நாங்கள் மூன்று பேர் பாலத்தின் அருகே சிக்கியுள்ளோம், தண்ணீர் உயர்கிறது. உதவி அனுப்புங்கள்."],
+  ["Русский", "Нас трое, застряли у моста, вода поднимается. Пожалуйста, пришлите помощь."],
+  ["Casual", "running late, be there in 10 min, save me a seat"],
+];
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let lc = null, current = null, lastPayload = null;
+
+// ---------- channels
+const GSM = new Set("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà");
+const GSMX = new Set("^{}\\[~]|€\f");
+function smsCount(t) {
+  const chars = [...t];
+  if (chars.every((c) => GSM.has(c) || GSMX.has(c))) {
+    const n = chars.reduce((a, c) => a + (GSMX.has(c) ? 2 : 1), 0);
+    return n <= 160 ? 1 : Math.ceil(n / 153);
+  }
+  const n = chars.reduce((a, c) => a + (c.codePointAt(0) > 0xffff ? 2 : 1), 0);
+  return n <= 70 ? 1 : Math.ceil(n / 67);
+}
+// Semtech SX127x time on air, SF12 / 125 kHz / CR 4/5, explicit header, CRC, low-data-rate optimise
+function loraMs(bytes) {
+  const sf = 12, ts = (2 ** sf) / 125;
+  const n = 8 + Math.max(Math.ceil((8 * bytes - 4 * sf + 28 + 16) / (4 * (sf - 2))) * 5, 0);
+  return (8 + 4.25) * ts + n * ts;
+}
+const secs = (ms) => (ms / 1000).toFixed(1) + " s";
+
+// ---------- demo
+function render() {
+  const text = $("msg").value;
+  if (!lc) return;
+  let bits = [], payload;
+  try {
+    bits = lc.analyze(text);
+    payload = lc.encode(text, true);
+  } catch (e) {
+    $("ink").textContent = text;
+    $("armorNote").textContent = e.message;
+    return;
+  }
+  lastPayload = payload;
+  // per-character bits (sum of its UTF-8 bytes)
+  let i = 0, html = "";
+  for (const ch of text) {
+    const n = enc.encode(ch).length;
+    let b = 0;
+    for (let k = 0; k < n; k++) b += bits[i + k];
+    i += n;
+    const o = Math.max(0.14, Math.min(1, 0.1 + b / 9));
+    html += `<span style="opacity:${o.toFixed(2)}"${b > 9 ? ' class="hot"' : ""} title="${b.toFixed(1)} bits">${esc(ch)}</span>`;
+  }
+  $("ink").innerHTML = html || "&nbsp;";
+  try {
+    const top = lc.predict(text, 6);
+    $("next").innerHTML = "Next, the model expects: " + top.map((t) =>
+      `<code>${t.sym === 256 ? "end" : t.sym === 32 ? "space" : t.sym < 128 ? esc(String.fromCharCode(t.sym)) : "0x" + t.sym.toString(16)}</code>${Math.round(t.p * 100)}%`).join(" ");
+  } catch { $("next").textContent = ""; }
+
+  const raw = enc.encode(text).length, coded = payload.length;
+  const scale = Math.max(raw, 130);
+  $("fu").style.width = (100 * raw / scale) + "%";
+  $("fl").style.width = (100 * coded / scale) + "%";
+  $("bu").textContent = raw + " B";
+  $("bl").textContent = coded + " B";
+  $("ticks").innerHTML = [[50, "1 Iridium credit"], [127, "1 SMS"]].filter(([b]) => b < scale)
+    .map(([b, l]) => `<div class="tick" style="left:${100 * b / scale}%"><i>${l}</i></div>`).join("");
+  $("gRatio").innerHTML = raw ? `<em>${(raw / coded).toFixed(1)}×</em>` : "–";
+  const armor = lc.armor(payload);
+  const sA = armor.length <= 160 ? 1 : Math.ceil(armor.length / 153);
+  $("gSms").innerHTML = `${smsCount(text)} → <em>${sA}</em>`;
+  $("gIri").innerHTML = `${Math.max(1, Math.ceil(raw / 50))} → <em>${Math.max(1, Math.ceil(coded / 50))}</em>`;
+  $("gLora").innerHTML = `${secs(loraMs(raw))} → <em>${secs(loraMs(coded))}</em>`;
+  $("armor").textContent = armor;
+  const total = bits.reduce((a, b) => a + b, 0);
+  $("armorNote").textContent = `${coded} bytes (${total.toFixed(0)} bits of information + header), sent as ${armor.length} GSM characters. ${text.length ? (8 * coded / [...text].length).toFixed(2) + " bits per character." : ""}`;
+}
+
+function setSample(k) {
+  $("msg").value = SAMPLES[k][1];
+  [...$("chips").children].forEach((c, j) => c.setAttribute("aria-pressed", j === k));
+  render();
+}
+$("chips").innerHTML = SAMPLES.map(([n], k) => `<button class="chip" type="button" data-k="${k}" aria-pressed="false">${esc(n)}</button>`).join("");
+$("chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) setSample(+b.dataset.k); });
+$("msg").addEventListener("input", () => { [...$("chips").children].forEach((c) => c.setAttribute("aria-pressed", false)); render(); });
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("armor").textContent); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Select and copy"; }
+  setTimeout(() => ($("copy").textContent = "Copy"), 1500);
+});
+
+// ---------- receive
+function receive() {
+  const t = $("rx").value.trim();
+  if (!t) return;
+  try {
+    const msg = lc.decode(lc.dearmor(t), true);
+    $("rxOut").textContent = msg;
+    $("rxStatus").className = "status ok";
+    $("rxStatus").textContent = `Decoded ${enc.encode(msg).length} bytes exactly from ${t.replace(/\s/g, "").length} characters.`;
+  } catch (e) {
+    $("rxOut").textContent = "";
+    $("rxStatus").className = "status bad";
+    $("rxStatus").textContent = "Could not decode: " + e.message + ".";
+  }
+}
+$("rxGo").addEventListener("click", receive);
+$("rxUse").addEventListener("click", () => { $("rx").value = $("armor").textContent; receive(); });
+
+// ---------- determinism
+async function checkGolden(model) {
+  let g;
+  try { g = await (await fetch(`data/golden-${model.id}.json`)).json(); } catch { $("sameNote").textContent = "Golden vectors not found."; return; }
+  let ok = 0;
+  const rows = g.cases.map((c) => {
+    const d = lc.digest(c.text), pass = d === c.digest;
+    ok += pass;
+    return `<li><span>${esc(c.text.length > 64 ? c.text.slice(0, 62) + "…" : c.text)}<br><code>${d}</code></span><b class="${pass ? "ok" : "bad"}">${pass ? "match" : "differs"}</b></li>`;
+  });
+  $("golden").innerHTML = rows.join("");
+  $("sameScore").textContent = `${ok}/${g.cases.length}`;
+  $("sameNote").textContent = `logit hashes identical to the native build (model ${g.model}).`;
+}
+
+// ---------- languages and numbers
+async function loadBench() {
+  let b;
+  try { b = await (await fetch("data/bench.json")).json(); } catch { return; }
+  const rows = b.languages.slice().sort((x, y) => y.utf8 - x.utf8);
+  const max = Math.max(...rows.map((r) => r.utf8));
+  $("eq").innerHTML = rows.map((r) => `<div class="eqr"><span>${esc(r.name)}</span><div class="bars"><div class="u" style="width:${100 * r.utf8 / max}%"></div><div class="l" style="width:${100 * r.laconic / max}%"></div></div><b>${r.laconic.toFixed(0)} B</b></div>`).join("");
+  if (b.title) $("eqTitle").textContent = b.title;
+  if (b.lede) $("eqLede").textContent = b.lede;
+  $("eqNote").textContent = b.note || "";
+  const cols = b.methods;
+  $("numTable").innerHTML = `<thead><tr><th>Messages</th>${cols.map((c) => `<th class="n">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>` +
+    b.sets.map((s) => `<tr><td>${esc(s.label)}</td>${cols.map((c) => `<td class="n">${s[c.key] == null ? "–" : c.key === "laconic" ? `<b style="color:var(--or)">${s[c.key].toFixed(1)}</b>` : s[c.key].toFixed(1)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  if (b.numTitle) $("numTitle").textContent = b.numTitle;
+  $("numNote").textContent = b.numNote || "";
+}
+
+// ---------- boot
+async function useModel(m) {
+  $("modelInfo").textContent = `Loading ${m.label}…`;
+  const res = await fetch(m.file);
+  const total = +res.headers.get("Content-Length") || 0;
+  const reader = res.body.getReader();
+  const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    $("modelInfo").textContent = `Loading ${m.label}: ${(got / 1e6).toFixed(1)}${total ? " of " + (total / 1e6).toFixed(1) : ""} MB`;
+  }
+  const buf = new Uint8Array(got); let o = 0;
+  for (const p of parts) { buf.set(p, o); o += p.length; }
+  const info = lc.load(buf);
+  current = m;
+  [...$("models").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === m.id));
+  $("modelInfo").textContent = `${m.label}: ${(info.params / 1e6).toFixed(1)} M int8 parameters, ${(info.bytes / 1e6).toFixed(1)} MB, ${m.note}. Model id ${info.hash.slice(0, 8)}. Messages up to ${info.max_len} bytes.`;
+  render();
+  checkGolden(m);
+}
+$("models").innerHTML = MODELS.map((m) => `<button class="chip" type="button" data-id="${m.id}" aria-pressed="false">${esc(m.label)}</button>`).join("");
+$("models").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) useModel(MODELS.find((m) => m.id === b.dataset.id)); });
+
+const { createLaconic } = await import("./laconic.js");
+lc = await createLaconic("laconic.wasm");
+$("msg").value = SAMPLES[0][1];
+$("chips").children[0].setAttribute("aria-pressed", true);
+await useModel(MODELS.find((m) => m.default) || MODELS[0]);
+loadBench();
+}
+</script>
+</body>
+</html>
