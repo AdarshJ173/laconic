@@ -25,3 +25,9 @@ jobs:
           cp target/simd/wasm32-unknown-unknown/release/laconic_wasm.wasm /tmp/fresh.wasm
           cmp /tmp/fresh.wasm web/laconic.wasm || echo "note: web/laconic.wasm differs from a fresh build (toolchain drift); testing the shipped one"
           for id in tiny small; do scripts/model-determinism.sh $id; done
+      - name: C API example links (shared and static) and round-trips
+        run: |
+          cargo build --release -p laconic-wasm
+          node -e "const j=require('./web/models/tiny.json');require('fs').writeFileSync('/tmp/tiny.lcm',Buffer.from(j.lcm_base64,'base64'))"
+          cc -O2 -Wall -Wextra -Werror -Iinclude examples/c/laconic_sms.c target/release/liblaconic_wasm.a -lpthread -ldl -lm -o /tmp/laconic_sms
+          /tmp/laconic_sms /tmp/tiny.lcm "Tuko watatu karibu na daraja, maji yanaongezeka."

@@ -1,6 +1,6 @@
 [package]
 name = "laconic-wasm"
-description = "WebAssembly bindings for laconic-core with a dependency-free C ABI."
+description = "Dependency-free C ABI over laconic-core: a .wasm for browsers, a .so/.a for C, C++, Swift, Kotlin and firmware."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ rust-version.workspace = true
 publish = false
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 laconic-core = { path = "../laconic-core" }
