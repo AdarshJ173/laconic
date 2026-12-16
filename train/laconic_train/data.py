@@ -7,8 +7,17 @@ Sources (all fetched from the Hugging Face Hub):
 * OpenAssistant oasst1 (Apache-2.0): chat messages in 35 languages, split into lines.
 * Aya dataset (Apache-2.0): human-written prompts and answers in 65 languages,
   including many low-resource ones (Swahili, Amharic, Yoruba, Hausa, ...).
+* OpenAssistant oasst2 (Apache-2.0): superset of oasst1.
+* WildChat-1M (ODC-BY): real, anonymised user turns typed to a chatbot, 68 languages.
+* Cardiff multilingual tweets (CC-BY-4.0 text from TweetEval): informal style, 8 languages.
+* FineWeb-2 (ODC-BY), test split only, sentence-split: fills in the long tail of
+  ~1,900 languages that have no chat data at all. These "web-tier" languages get a
+  fixed share of the sampling mass so they cannot crowd out conversational text.
 
-The UCI SMS corpus is **evaluation only**: out of domain, never trained on.
+Evaluation only, never trained on: the UCI SMS corpus (real English texts) and
+WMT24++ (55 languages, the same 531 social-media segments in each), both out of
+domain. Language codes are normalised to ISO 639-3 so the balancer sees one
+language, not "en", "eng" and "English".
 
 Messages are stored as one concatenated uint8 array plus offsets and a language id,
 so a sampler can rebalance languages and bucket by length without padding waste.
@@ -25,6 +34,42 @@ MASSIVE_LANGS = (
     "af,am,ar,az,bn,cy,da,de,el,en,es,fa,fi,fr,he,hi,hu,hy,id,is,it,ja,jv,ka,km,kn,ko,lv,ml,"
     "mn,ms,my,nb,nl,pl,pt,ro,ru,sl,sq,sv,sw,ta,te,th,tl,tr,ur,vi,zh-CN,zh-TW"
 ).split(",")
+
+
+# ISO 639-1 (and a few macrolanguages) -> the ISO 639-3 code FineWeb-2 uses.
+ISO1_TO_3 = dict(x.split(":") for x in (
+    "af:afr am:amh ar:arb az:azj be:bel bg:bul bn:ben bs:bos ca:cat cs:ces cy:cym da:dan de:deu "
+    "el:ell en:eng eo:epo es:spa et:ekk eu:eus fa:pes fi:fin fil:fil fr:fra ga:gle gl:glg gu:guj "
+    "ha:hau he:heb hi:hin hr:hrv hu:hun hy:hye id:ind ig:ibo is:isl it:ita ja:jpn jv:jav ka:kat "
+    "kk:kaz km:khm kn:kan ko:kor ku:kmr ky:kir la:lat lo:lao lt:lit lv:lvs mg:plt mk:mkd ml:mal "
+    "mn:khk mr:mar ms:zsm mt:mlt my:mya nb:nob ne:npi nl:nld nn:nno no:nob or:ory pa:pan pl:pol "
+    "ps:pbt pt:por ro:ron ru:rus si:sin sk:slk sl:slv so:som sq:als sr:srp sv:swe sw:swh ta:tam "
+    "te:tel tg:tgk th:tha tl:fil tr:tur uk:ukr ur:urd uz:uzn vi:vie xh:xho yo:yor zh:cmn zu:zul "
+    "ckb:ckb ceb:ceb"
+).split())
+NAME_TO_3 = {
+    "english": "eng", "chinese": "cmn", "russian": "rus", "french": "fra", "spanish": "spa",
+    "portuguese": "por", "german": "deu", "arabic": "arb", "italian": "ita", "turkish": "tur",
+    "japanese": "jpn", "korean": "kor", "polish": "pol", "vietnamese": "vie", "indonesian": "ind",
+    "persian": "pes", "ukrainian": "ukr", "dutch": "nld", "hindi": "hin", "greek": "ell",
+    "swedish": "swe", "czech": "ces", "romanian": "ron", "hungarian": "hun", "thai": "tha",
+    "hebrew": "heb", "bengali": "ben", "malay": "zsm", "tagalog": "fil", "finnish": "fin",
+    "danish": "dan", "norwegian": "nob", "bulgarian": "bul", "serbian": "srp", "croatian": "hrv",
+    "slovak": "slk", "lithuanian": "lit", "latvian": "lvs", "estonian": "ekk", "urdu": "urd",
+    "tamil": "tam", "swahili": "swh", "kazakh": "kaz", "uzbek": "uzn", "catalan": "cat",
+}
+
+
+def norm_lang(code: str) -> str:
+    """Map any source's language label to one ISO 639-3 code."""
+    c = (code or "xx").strip()
+    if "_" in c and len(c.split("_")[0]) == 3:  # FineWeb-2: "swh_Latn"
+        return c.split("_")[0].lower()
+    low = c.lower()
+    if low in NAME_TO_3:
+        return NAME_TO_3[low]
+    base = low.split("-")[0]
+    return ISO1_TO_3.get(base, base)
 
 
 def split_long(text: str, max_bytes: int) -> list[str]:
@@ -48,6 +93,100 @@ def _log(*a):
     print("[data]", *a, file=sys.stderr, flush=True)
 
 
+_SENT = None
+
+
+def sentences(text: str, max_bytes: int, min_bytes: int = 12) -> list[str]:
+    """Split web text into sentence-sized pieces (any script's terminators)."""
+    import re
+
+    global _SENT
+    if _SENT is None:
+        # Latin/Indic/Arabic/Ethiopic/Myanmar terminators need a following space; CJK ones do not.
+        _SENT = re.compile(r"(?<=[.!?\u0964\u104b\u1362\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*")
+    out = []
+    for line in split_long(text, 10**9):
+        for piece in _SENT.split(line):
+            out += split_long(piece, max_bytes)
+    return [x for x in out if len(x.encode()) >= min_bytes]
+
+
+def _hf_parquet_rows(repo: str, path: str, columns: list[str], row_groups: int | None = None):
+    """Read rows from a Hub parquet file with HTTP range requests."""
+    import pyarrow.parquet as pq
+    from huggingface_hub import HfFileSystem
+
+    fs = HfFileSystem()
+    with fs.open(f"datasets/{repo}/{path}", "rb", block_size=1 << 22) as f:
+        pf = pq.ParquetFile(f)
+        n = pf.num_row_groups if row_groups is None else min(row_groups, pf.num_row_groups)
+        for g in range(n):
+            yield from pf.read_row_group(g, columns=columns).to_pylist()
+
+
+def load_wildchat(max_bytes: int, shards: int = 2) -> list[tuple[str, str]]:
+    pairs = []
+    for k in range(shards):
+        for r in _hf_parquet_rows("allenai/WildChat-1M", f"data/train-{k:05d}-of-00014.parquet", ["conversation"]):
+            for turn in r["conversation"]:
+                if turn.get("role") != "user":
+                    continue
+                # WildChat's labels come from a detector; trust only the common ones.
+                name = (turn.get("language") or "").lower()
+                lg = NAME_TO_3.get(name, "und")
+                text = (turn.get("content") or "").strip()
+                if 0 < len(text.encode()) <= max_bytes:
+                    pairs.append((lg, text))  # a real short message: keep it whole
+                else:
+                    pairs += [(lg, t) for t in sentences(text, max_bytes)]
+    return pairs
+
+
+def load_tweets() -> list[tuple[str, str]]:
+    import json
+
+    from huggingface_hub import hf_hub_download
+
+    names = {"arabic": "arb", "english": "eng", "french": "fra", "german": "deu", "hindi": "hin",
+             "italian": "ita", "portuguese": "por", "spanish": "spa"}
+    pairs = []
+    for name, lg in names.items():
+        p = hf_hub_download("cardiffnlp/tweet_sentiment_multilingual", f"data/{name}/train.jsonl", repo_type="dataset")
+        pairs += [(lg, json.loads(l)["text"]) for l in open(p, encoding="utf-8")]
+    return pairs
+
+
+def load_fineweb2(max_bytes: int, skip: set[str], per_lang: int = 3000, workers: int = 32) -> list[tuple[str, str]]:
+    """Sentence-split samples from FineWeb-2's test split for every language not in ``skip``."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from huggingface_hub import HfApi
+
+    dirs = [e.path.split("/")[-1] for e in HfApi().list_repo_tree("HuggingFaceFW/fineweb-2", path_in_repo="data",
+                                                                   repo_type="dataset")]
+    dirs = [d for d in dirs if not d.endswith("_removed") and norm_lang(d) not in skip]
+    _log(f"fineweb2: {len(dirs)} language dirs to sample")
+
+    def one(d):
+        out = []
+        try:
+            for r in _hf_parquet_rows("HuggingFaceFW/fineweb-2", f"data/{d}/test/000_00000.parquet", ["text"], 1):
+                out += sentences(r["text"], max_bytes)
+                if len(out) >= per_lang:
+                    break
+        except Exception as e:  # noqa: BLE001
+            _log("skip fineweb2", d, type(e).__name__)
+        return [(norm_lang(d), t) for t in out[:per_lang]]
+
+    pairs = []
+    with ThreadPoolExecutor(workers) as ex:
+        for i, got in enumerate(ex.map(one, dirs)):
+            pairs += got
+            if i % 200 == 0:
+                _log(f"fineweb2 {i}/{len(dirs)} dirs, {len(pairs):,} sentences")
+    return pairs
+
+
 def load_sources(max_bytes: int, sources: tuple[str, ...] = ("massive", "oasst1", "aya")) -> list[tuple[str, str]]:
     """Return ``(lang, text)`` pairs from every available source."""
     from datasets import load_dataset
@@ -57,33 +196,67 @@ def load_sources(max_bytes: int, sources: tuple[str, ...] = ("massive", "oasst1"
         for lg in MASSIVE_LANGS:
             try:
                 ds = load_dataset("mteb/amazon_massive_intent", lg, split="train")
-                pairs += [(lg.split("-")[0], r["text"]) for r in ds]
+                pairs += [(norm_lang(lg), r["text"]) for r in ds]
             except Exception as e:  # noqa: BLE001
                 _log("skip massive", lg, e)
         _log("massive", len(pairs))
-    if "oasst1" in sources:
+    for name in ("oasst1", "oasst2"):
+        if name not in sources:
+            continue
         n0 = len(pairs)
         try:
-            ds = load_dataset("OpenAssistant/oasst1", split="train")
-            for r in ds:
-                lg = r["lang"].split("-")[0]
+            if name == "oasst1":
+                rows = load_dataset("OpenAssistant/oasst1", split="train")
+            else:
+                import gzip
+                import json
+
+                from huggingface_hub import hf_hub_download
+
+                p = hf_hub_download("OpenAssistant/oasst2", "2023-11-05_oasst2_ready.messages.jsonl.gz",
+                                    repo_type="dataset")
+                rows = (json.loads(l) for l in gzip.open(p, "rt", encoding="utf-8"))
+            for r in rows:
+                lg = norm_lang(r["lang"])
                 pairs += [(lg, t) for t in split_long(r["text"], max_bytes)]
         except Exception as e:  # noqa: BLE001
-            _log("skip oasst1", e)
-        _log("oasst1", len(pairs) - n0)
+            _log("skip", name, e)
+        _log(name, len(pairs) - n0)
     if "aya" in sources:
         n0 = len(pairs)
         for name in ("CohereLabs/aya_dataset", "CohereForAI/aya_dataset"):
             try:
                 ds = load_dataset(name, split="train")
                 for r in ds:
-                    lg = (r.get("language_code") or r.get("language") or "xx")[:3]
+                    lg = norm_lang(r.get("language_code") or r.get("language") or "xx")
                     for field in ("inputs", "targets"):
                         pairs += [(lg, t) for t in split_long(r[field], max_bytes)]
                 break
             except Exception as e:  # noqa: BLE001
                 _log("skip", name, e)
         _log("aya", len(pairs) - n0)
+    if "wildchat" in sources:
+        n0 = len(pairs)
+        try:
+            pairs += load_wildchat(max_bytes)
+        except Exception as e:  # noqa: BLE001
+            _log("skip wildchat", e)
+        _log("wildchat", len(pairs) - n0)
+    if "tweets" in sources:
+        n0 = len(pairs)
+        try:
+            pairs += load_tweets()
+        except Exception as e:  # noqa: BLE001
+            _log("skip tweets", e)
+        _log("tweets", len(pairs) - n0)
+    if "fineweb2" in sources:
+        from collections import Counter
+
+        counts = Counter(lg for lg, _ in pairs)
+        chat_rich = {lg for lg, n in counts.items() if n >= 3000}
+        n0 = len(pairs)
+        pairs += [("web:" + lg, t) for lg, t in load_fineweb2(max_bytes, chat_rich)]
+        _log("fineweb2", len(pairs) - n0)
     return pairs
 
 
@@ -93,6 +266,7 @@ class Corpus:
     offsets: np.ndarray  # int64, len n+1
     lang: np.ndarray  # int16 language ids
     langs: list[str]
+    tier: np.ndarray | None = None  # per language: 0 = conversational, 1 = web-only long tail
 
     def __len__(self):
         return len(self.offsets) - 1
@@ -104,19 +278,24 @@ class Corpus:
         return np.diff(self.offsets)
 
     def save(self, path: str):
-        np.savez(path, data=self.data, offsets=self.offsets, lang=self.lang, langs=np.array(self.langs))
+        tier = self.tier if self.tier is not None else np.zeros(len(self.langs), np.int8)
+        np.savez(path, data=self.data, offsets=self.offsets, lang=self.lang, langs=np.array(self.langs), tier=tier)
 
     @staticmethod
     def load(path: str) -> "Corpus":
         z = np.load(path)
-        return Corpus(z["data"], z["offsets"], z["lang"], [str(x) for x in z["langs"]])
+        tier = z["tier"] if "tier" in z.files else np.zeros(len(z["langs"]), np.int8)
+        return Corpus(z["data"], z["offsets"], z["lang"], [str(x) for x in z["langs"]], tier)
 
 
 def build_corpus(pairs: list[tuple[str, str]], max_bytes: int, dedup: bool = True) -> Corpus:
     seen = set()
     langs: dict[str, int] = {}
     chunks, offs, lid = [], [0], []
+    tiers: dict[str, int] = {}
     for lg, t in pairs:
+        web = lg.startswith("web:")
+        lg = lg[4:] if web else lg
         b = t.encode("utf-8")
         if not b or len(b) > max_bytes:
             continue
@@ -128,8 +307,10 @@ def build_corpus(pairs: list[tuple[str, str]], max_bytes: int, dedup: bool = Tru
         chunks.append(b)
         offs.append(offs[-1] + len(b))
         lid.append(langs.setdefault(lg, len(langs)))
+        tiers[lg] = min(tiers.get(lg, 1), int(web))
     data = np.frombuffer(b"".join(chunks), dtype=np.uint8).copy()
-    return Corpus(data, np.array(offs, dtype=np.int64), np.array(lid, dtype=np.int16), list(langs))
+    tier = np.array([tiers[lg] for lg in langs], dtype=np.int8)
+    return Corpus(data, np.array(offs, dtype=np.int64), np.array(lid, dtype=np.int16), list(langs), tier)
 
 
 class BucketSampler:
@@ -141,13 +322,19 @@ class BucketSampler:
     is sorted by length and cut into batches holding about ``tokens`` bytes each.
     """
 
-    def __init__(self, corpus: Corpus, tokens: int, alpha: float = 0.3, pool: int = 1 << 16, seed: int = 0):
+    def __init__(self, corpus: Corpus, tokens: int, alpha: float = 0.3, pool: int = 1 << 16, seed: int = 0,
+                 web_mass: float = 0.15):
         self.c = corpus
         self.tokens = tokens
         self.pool = pool
         self.rng = np.random.default_rng(seed)
         counts = np.bincount(corpus.lang, minlength=len(corpus.langs)).astype(np.float64)
         w = counts[corpus.lang] ** (alpha - 1.0)
+        tier = corpus.tier if corpus.tier is not None else np.zeros(len(corpus.langs), np.int8)
+        web = tier[corpus.lang] == 1
+        if web.any() and (~web).any():  # long-tail languages share a fixed slice of the mass
+            w[web] *= web_mass / w[web].sum()
+            w[~web] *= (1 - web_mass) / w[~web].sum()
         self.p = w / w.sum()
         self.lens = corpus.lengths() + 2  # BOS + EOS
 
@@ -196,6 +383,7 @@ if __name__ == "__main__":
     c.save(a.out)
     counts = np.bincount(c.lang, minlength=len(c.langs))
     top = sorted(zip(c.langs, counts), key=lambda x: -x[1])
-    _log(f"{len(c):,} messages, {len(c.data):,} bytes, {len(c.langs)} languages")
+    _log(f"{len(c):,} messages, {len(c.data):,} bytes, {len(c.langs)} languages "
+         f"({int((c.tier == 0).sum())} conversational, {int((c.tier == 1).sum())} web-only)")
     _log("top:", top[:15])
     _log("bottom:", top[-15:])

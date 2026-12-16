@@ -66,6 +66,7 @@ def main():
     ap.add_argument("--warmup", type=int, default=200)
     ap.add_argument("--qat-frac", type=float, default=0.15)
     ap.add_argument("--alpha", type=float, default=0.3)
+    ap.add_argument("--web-mass", type=float, default=0.15, help="sampling share of web-only languages")
     ap.add_argument("--eval-every", type=float, default=0.1, help="fraction of budget")
     ap.add_argument("--compile", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
@@ -98,9 +99,11 @@ def main():
     sets = {"sms": evalsets.sms(max_bytes=a.ctx - 2)}
     m = evalsets.massive(["en", "hi", "ar", "zh-CN", "sw", "am", "ta", "ru"])
     sets.update({f"massive/{k}": v for k, v in m.items()})
+    w = evalsets.wmt(["en", "hi_IN", "ar_EG", "zh_CN", "sw_KE", "zu_ZA", "ta_IN", "ru_RU", "ja_JP", "fil_PH"], n=100)
+    sets.update({f"wmt/{k}": v for k, v in w.items()})
     chars = {k: sum(len(t) for t in v) / len(v) for k, v in sets.items()}
 
-    sampler = iter(BucketSampler(corpus, a.tokens, alpha=a.alpha, seed=a.seed))
+    sampler = iter(BucketSampler(corpus, a.tokens, alpha=a.alpha, seed=a.seed, web_mass=a.web_mass))
     budget = a.minutes * 60
     t0 = time.time()
     emit({"event": "start", "params": model.n_params(), "config": cfg.to_dict(), "messages": len(corpus),
