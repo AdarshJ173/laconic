@@ -40,10 +40,10 @@ Laconic closes that gap:
 Mean bytes per message. Every Laconic payload includes its 1-byte header and was decoded
 and checked byte for byte. Test sets were never seen in training.
 
-| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | **Laconic tiny** | **Laconic small** |
-|---|---|---|---|---|---|---|---|
-| SMS (300 real messages) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** | **27.3** |
-| WMT24++ social, 55 languages | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** | **19.2** |
+| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | **Laconic tiny** | **Laconic small** | **Laconic base** |
+|---|---|---|---|---|---|---|---|---|
+| SMS (300 real messages) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** | **27.3** | **26.0** |
+| WMT24++ social, English + 55 translations | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** | **19.2** | **18.2** |
 
 | model | int8 params | file | trained | SMS bits/msg |
 |---|---|---|---|---|

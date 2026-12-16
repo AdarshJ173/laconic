@@ -359,7 +359,15 @@
   },
   {
    "key": "laconic",
-   "label": "Laconic"
+   "label": "Laconic tiny"
+  },
+  {
+   "key": "laconic_2",
+   "label": "Laconic small"
+  },
+  {
+   "key": "laconic_3",
+   "label": "Laconic base"
   }
  ],
  "sets": [
@@ -369,16 +377,20 @@
    "brotli": 57.223333333333336,
    "zstd_dict": 55.733333333333334,
    "unishox2": 43.626666666666665,
-   "laconic": 29.333333333333332
+   "laconic": 29.333333333333332,
+   "laconic_2": 27.343333333333334,
+   "laconic_3": 25.966666666666665
   },
   {
-   "label": "WMT24++ social, 56 languages (200 each)",
+   "label": "WMT24++ social, English + 55 translations (200 each)",
    "utf8": 59.903035714285714,
    "brotli": 52.919464285714284,
    "zstd_dict": 47.24303571428572,
    "unishox2": 35.40857142857143,
    "smaz": 60.60321428571429,
-   "laconic": 20.603482142857143
+   "laconic": 20.603482142857143,
+   "laconic_2": 19.208035714285717,
+   "laconic_3": 18.150357142857143
   }
  ],
  "numNote": "zstd uses a 64 KiB dictionary trained on Laconic's own training corpus, magicless frames and no checksum: the strongest classical setting for short messages. Unishox2 is what Meshtastic uses for text. Brotli includes its built-in dictionary.",

@@ -48,12 +48,12 @@ Every set improves monotonically with model size. Base is 12% below tiny on SMS 
 
 Mean bytes per message, from real encoders. Every Laconic payload was decoded and checked.
 
-| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | Laconic tiny | Laconic small |
-|---|---|---|---|---|---|---|---|
-| SMS 300 | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** | **27.3** |
-| WMT24++ (mean of 55 languages) | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** | **19.2** |
+| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | Laconic tiny | Laconic small | Laconic base |
+|---|---|---|---|---|---|---|---|---|
+| SMS 300 | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** | **27.3** | **26.0** |
+| WMT24++ (mean of 56 locales) | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** | **19.2** | **18.2** |
 
-Per-language rows: `bench/results/{tiny,small}.txt`.
+Per-language rows: `bench/results/{tiny,small,base}.txt`.
 
 ## Determinism
 

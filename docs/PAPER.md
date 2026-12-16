@@ -94,10 +94,10 @@ Quality improves monotonically with size on all 19 evaluation sets.
 
 Coded sizes in bytes per message, with every payload decoded and verified:
 
-| set | UTF-8 | brotli | zstd+dict | Unishox2 | smaz | tiny | small |
-|---|---|---|---|---|---|---|---|
-| SMS (300) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | 29.3 | 27.3 |
-| WMT24++, mean of 56 locales | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | 20.6 | 19.2 |
+| set | UTF-8 | brotli | zstd+dict | Unishox2 | smaz | tiny | small | base |
+|---|---|---|---|---|---|---|---|---|
+| SMS (300) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | 29.3 | 27.3 | 26.0 |
+| WMT24++, mean of 56 locales | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | 20.6 | 19.2 | 18.2 |
 
 **Equity.** On parallel text (meaning held fixed):
 - In UTF-8, Tamil costs 3.3× as many bytes as English.
