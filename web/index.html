@@ -335,7 +335,7 @@ async function loadBench() {
   $("eqNote").textContent = b.note || "";
   const cols = b.methods;
   $("numTable").innerHTML = `<thead><tr><th>Messages</th>${cols.map((c) => `<th class="n">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>` +
-    b.sets.map((s) => `<tr><td>${esc(s.label)}</td>${cols.map((c) => `<td class="n">${s[c.key] == null ? "–" : c.key === "laconic" ? `<b style="color:var(--or)">${s[c.key].toFixed(1)}</b>` : s[c.key].toFixed(1)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+    b.sets.map((s) => `<tr><td>${esc(s.label)}</td>${cols.map((c) => `<td class="n">${s[c.key] == null ? "–" : c.key.startsWith("laconic") ? `<b style="color:var(--or)">${s[c.key].toFixed(1)}</b>` : s[c.key].toFixed(1)}</td>`).join("")}</tr>`).join("") + "</tbody>";
   if (b.numTitle) $("numTitle").textContent = b.numTitle;
   $("numNote").textContent = b.numNote || "";
 }

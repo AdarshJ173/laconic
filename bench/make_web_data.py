@@ -42,6 +42,8 @@ def main():
     ap.add_argument("--model", action="append", default=[], help="id=path")
     ap.add_argument("--cli", default="target/release/laconic")
     ap.add_argument("--out", default="web/data")
+    ap.add_argument("--also", action="append", default=[],
+                    help="label=results.json: extra Laconic column, e.g. 'Laconic small=bench/results/small.json'")
     a = ap.parse_args()
 
     r = json.load(open(a.bench))["sets"]
@@ -70,12 +72,22 @@ def main():
                     {"key": "laconic", "label": "Laconic"}],
         "sets": [
             {"label": "Real English SMS (300)", **{k: sms.get(k) for k in ("utf8", "brotli", "zstd_dict", "unishox2", "laconic")}},
-            {"label": f"WMT24++ social, {len(langs)} languages (200 each)", **wm},
+            {"label": f"WMT24++ social, English + {len(langs) - 1} translations (200 each)", **wm},
         ],
         "numNote": ("zstd uses a 64 KiB dictionary trained on Laconic's own training corpus, magicless frames and no checksum: "
                     "the strongest classical setting for short messages. Unishox2 is what Meshtastic uses for text. "
                     "Brotli includes its built-in dictionary."),
     }
+    for i, spec in enumerate(a.also):
+        label, path = spec.split("=", 1)
+        rr = json.load(open(path))["sets"]
+        key = f"laconic_{i + 2}"
+        out["methods"].append({"key": key, "label": label})
+        w = [v["laconic"] for n, v in rr.items() if n.startswith("wmt_")]
+        out["sets"][0][key] = rr["sms300"]["laconic"]
+        out["sets"][1][key] = sum(w) / len(w)
+    if a.also:
+        out["methods"][4]["label"] = "Laconic tiny"
     if sms.get("laconic"):
         out["numTitle"] = (f"{sms['utf8'] / sms['laconic']:.1f}× smaller than plain text on real SMS; "
                            f"{sms['unishox2'] / sms['laconic']:.1f}× smaller than Meshtastic's compressor")
