@@ -1,0 +1,16 @@
+[package]
+name = "laconic-core"
+description = "Deterministic integer-only neural text codec: arithmetic coding driven by a tiny language model, bit-exact on every platform."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+
+[dev-dependencies]
