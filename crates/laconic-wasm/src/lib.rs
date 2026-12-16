@@ -10,15 +10,15 @@
 //! -1 no model loaded, -2 bad model, -3 text too long, -4 corrupt or
 //! truncated payload, -5 payload for a different model, -6 other.
 
+use laconic_core::armor;
 use laconic_core::codec::{Codec, CodecError};
-use laconic_core::engine::Session;
-use laconic_core::model::{Model, BOS};
+use laconic_core::engine::logit_digest;
+use laconic_core::model::Model;
 use std::cell::RefCell;
 
 struct State {
     model: &'static Model<'static>,
     codec: Codec<'static>,
-    session: Session<'static>,
 }
 
 thread_local! {
@@ -106,7 +106,7 @@ pub unsafe extern "C" fn lc_load(ptr: *const u8, len: usize) -> i32 {
         c.ctx as usize - 1
     );
     STATE.with(|s| {
-        *s.borrow_mut() = Some(State { model, codec: Codec::new(model), session: Session::new(model) });
+        *s.borrow_mut() = Some(State { model, codec: Codec::new(model) });
     });
     set_out(info.into_bytes());
     0
@@ -191,17 +191,11 @@ pub extern "C" fn lc_total() -> u32 {
 pub unsafe extern "C" fn lc_predict(ptr: *const u8, len: usize, k: u32) -> i32 {
     let prefix = input(ptr, len);
     with_state(|st| {
-        if prefix.len() >= st.model.config.ctx as usize {
-            return -3;
-        }
-        st.session.reset();
-        let mut logits = st.session.step(BOS);
-        for &b in prefix {
-            logits = st.session.step(b as u16);
-        }
-        let mut cdf = laconic_core::cdf::Cdf::new();
-        cdf.set_from_logits(logits, st.codec.total());
-        let mut order: Vec<u32> = (0..logits.len() as u32).collect();
+        let cdf = match st.codec.next(prefix) {
+            Ok(c) => c,
+            Err(e) => return code(e),
+        };
+        let mut order: Vec<u32> = (0..cdf.len() as u32).collect();
         order.sort_by_key(|&s| (core::cmp::Reverse(cdf.range(s as usize).1), s));
         let k = (k as usize).min(order.len());
         let mut out = Vec::with_capacity(8 * k);
@@ -212,4 +206,37 @@ pub unsafe extern "C" fn lc_predict(ptr: *const u8, len: usize, k: u32) -> i32 {
         set_out(out);
         k as i32
     })
+}
+
+/// Hex FNV-1a-64 digest of every logit the engine produces on `text`: the
+/// value the test suite pins on x86_64, aarch64, s390x and wasm32.
+///
+/// # Safety
+/// See [`input`].
+#[no_mangle]
+pub unsafe extern "C" fn lc_digest(ptr: *const u8, len: usize) -> i32 {
+    let text = input(ptr, len);
+    with_state(|st| set_out(format!("{:016x}", logit_digest(st.model, text)).into_bytes()))
+}
+
+/// Armour a binary payload as GSM-safe SMS text (base 84).
+///
+/// # Safety
+/// See [`input`].
+#[no_mangle]
+pub unsafe extern "C" fn lc_armor(ptr: *const u8, len: usize) -> i32 {
+    set_out(armor::encode(input(ptr, len)).into_bytes())
+}
+
+/// Reverse [`lc_armor`]; whitespace is ignored. Returns -4 on bad text.
+///
+/// # Safety
+/// See [`input`].
+#[no_mangle]
+pub unsafe extern "C" fn lc_dearmor(ptr: *const u8, len: usize) -> i32 {
+    let Ok(text) = core::str::from_utf8(input(ptr, len)) else { return -4 };
+    match armor::decode(text) {
+        Ok(v) => set_out(v),
+        Err(_) => -4,
+    }
 }

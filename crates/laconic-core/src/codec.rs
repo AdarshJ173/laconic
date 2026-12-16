@@ -213,6 +213,14 @@ impl<'m> Codec<'m> {
         Ok(v)
     }
 
+    /// The model's distribution over the symbol that would follow `text`
+    /// (symbol 256 is end-of-message). Shares work with the previous call.
+    pub fn next(&mut self, text: &[u8]) -> Result<&Cdf, CodecError> {
+        self.check_len(text)?;
+        self.walk(text, |_, _, _| {});
+        Ok(&self.cdf)
+    }
+
     /// Frequency total used by the coder.
     pub fn total(&self) -> u32 {
         self.total
