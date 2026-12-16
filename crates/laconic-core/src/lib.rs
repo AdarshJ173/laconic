@@ -20,6 +20,7 @@
 
 extern crate alloc;
 
+pub mod armor;
 pub mod cdf;
 pub mod codec;
 pub mod coder;
