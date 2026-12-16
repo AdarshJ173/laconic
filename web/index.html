@@ -189,7 +189,7 @@ footer{background:var(--hero);color:var(--heroink)}
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
 const MODELS = window.LACONIC_MODELS || [
-  { id: "small", label: "Small", file: "models/small.lcm", note: "phones and browsers" },
+  { id: "small", label: "Small", file: "models/small.json", note: "phones and browsers" },
 ];
 const SAMPLES = [
   ["English", "Trapped above the north ridge with 2 others, one has a broken ankle. We have water for a day. Need evacuation."],
@@ -352,8 +352,12 @@ async function useModel(m) {
     parts.push(value); got += value.length;
     $("modelInfo").textContent = `Loading ${m.label}: ${(got / 1e6).toFixed(1)}${total ? " of " + (total / 1e6).toFixed(1) : ""} MB`;
   }
-  const buf = new Uint8Array(got); let o = 0;
+  let buf = new Uint8Array(got); let o = 0;
   for (const p of parts) { buf.set(p, o); o += p.length; }
+  if (m.file.endsWith(".json")) {  // hosts that only serve web types get the model as base64 JSON
+    const bin = atob(JSON.parse(new TextDecoder().decode(buf)).lcm_base64);
+    buf = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  }
   const info = lc.load(buf);
   current = m;
   [...$("models").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === m.id));

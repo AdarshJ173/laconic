@@ -89,6 +89,10 @@ def main():
     corpus = Corpus.load(a.corpus)
     cfg = Config(d_model=a.d, n_layer=a.layers, n_head=a.heads, d_ff=a.ff, ctx=a.ctx)
     model = ByteLM(cfg).to(dev)
+    if a.compile:
+        import importlib
+
+        importlib.import_module("torch._dynamo").config.cache_size_limit = 64  # 8 lengths x {float, QAT}
     fwd = torch.compile(model) if a.compile else model
     decay = [p for n, p in model.named_parameters() if p.dim() == 2]
     other = [p for n, p in model.named_parameters() if p.dim() < 2]
