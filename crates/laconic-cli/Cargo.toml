@@ -1,0 +1,17 @@
+[package]
+name = "laconic-cli"
+description = "Command-line encoder, decoder and benchmark for the Laconic neural text codec."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "laconic"
+path = "src/main.rs"
+
+[dependencies]
+laconic-core = { path = "../laconic-core" }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
