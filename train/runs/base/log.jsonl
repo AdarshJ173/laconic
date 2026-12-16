@@ -1,0 +1,103 @@
+{"event": "start", "params": 14458368, "config": {"d_model": 384, "n_layer": 8, "n_head": 6, "d_ff": 1536, "ctx": 256, "rms_eps": 1e-05}, "messages": 4102676, "device": "cuda", "args": {"corpus": "/workspace/corpus.npz", "out": "/workspace/runs/base", "d": 384, "layers": 8, "heads": 6, "ff": 1536, "ctx": 256, "tokens": 65536, "minutes": 25.0, "lr": 0.0015, "wd": 0.1, "warmup": 200, "qat_frac": 0.15, "alpha": 0.3, "web_mass": 0.15, "eval_every": 0.1, "compile": true, "seed": 0, "threads": 0}, "t": 0.0}
+{"step": 100, "loss_bpb": 2.9255, "lr": 0.00075, "bytes_per_s": 338354, "seen": 6372315, "qat": false, "t": 18.8}
+{"step": 200, "loss_bpb": 2.5732, "lr": 0.0015, "bytes_per_s": 367917, "seen": 12765031, "qat": false, "t": 34.7}
+{"step": 300, "loss_bpb": 3.3513, "lr": 0.0015, "bytes_per_s": 379829, "seen": 19161952, "qat": false, "t": 50.4}
+{"step": 400, "loss_bpb": 3.3851, "lr": 0.0015, "bytes_per_s": 382316, "seen": 25513052, "qat": false, "t": 66.7}
+{"step": 500, "loss_bpb": 2.9373, "lr": 0.0015, "bytes_per_s": 386244, "seen": 31885591, "qat": false, "t": 82.6}
+{"step": 600, "loss_bpb": 2.2143, "lr": 0.0015, "bytes_per_s": 388043, "seen": 38237459, "qat": false, "t": 98.5}
+{"step": 700, "loss_bpb": 2.7587, "lr": 0.0015, "bytes_per_s": 391280, "seen": 44617325, "qat": false, "t": 114.0}
+{"step": 800, "loss_bpb": 2.9355, "lr": 0.0015, "bytes_per_s": 393862, "seen": 50993981, "qat": false, "t": 129.5}
+{"step": 900, "loss_bpb": 2.5601, "lr": 0.0015, "bytes_per_s": 393793, "seen": 57328744, "qat": false, "t": 145.6}
+{"event": "eval", "step": 929, "qat": false, "sms": 247.28, "massive/en": 101.83, "massive/hi": 122.11, "massive/ar": 92.05, "massive/zh-CN": 100.17, "massive/sw": 103.4, "massive/am": 125.96, "massive/ta": 128.5, "massive/ru": 124.37, "wmt/en": 139.59, "wmt/hi_IN": 194.18, "wmt/ar_EG": 139.91, "wmt/zh_CN": 155.94, "wmt/sw_KE": 160.57, "wmt/zu_ZA": 157.29, "wmt/ta_IN": 177.68, "wmt/ru_RU": 160.88, "wmt/ja_JP": 170.82, "wmt/fil_PH": 151.35, "sms_bpc": 3.7034, "t": 151.1}
+{"step": 1000, "loss_bpb": 2.5033, "lr": 0.0015, "bytes_per_s": 392754, "seen": 63728726, "qat": false, "t": 162.3}
+{"step": 1100, "loss_bpb": 2.3017, "lr": 0.0015, "bytes_per_s": 393841, "seen": 70056290, "qat": false, "t": 177.9}
+{"step": 1200, "loss_bpb": 2.414, "lr": 0.0015, "bytes_per_s": 394478, "seen": 76427673, "qat": false, "t": 193.7}
+{"step": 1300, "loss_bpb": 2.6637, "lr": 0.0015, "bytes_per_s": 395712, "seen": 82791392, "qat": false, "t": 209.2}
+{"step": 1400, "loss_bpb": 2.7606, "lr": 0.0015, "bytes_per_s": 396424, "seen": 89185926, "qat": false, "t": 225.0}
+{"step": 1500, "loss_bpb": 2.5918, "lr": 0.0015, "bytes_per_s": 396895, "seen": 95511864, "qat": false, "t": 240.6}
+{"step": 1600, "loss_bpb": 1.9083, "lr": 0.0015, "bytes_per_s": 397601, "seen": 101877171, "qat": false, "t": 256.2}
+{"step": 1700, "loss_bpb": 2.1875, "lr": 0.0015, "bytes_per_s": 398209, "seen": 108228004, "qat": false, "t": 271.8}
+{"step": 1800, "loss_bpb": 1.6576, "lr": 0.0015, "bytes_per_s": 398748, "seen": 114621592, "qat": false, "t": 287.5}
+{"event": "eval", "step": 1883, "qat": false, "sms": 220.4, "massive/en": 89.51, "massive/hi": 98.98, "massive/ar": 84.28, "massive/zh-CN": 94.32, "massive/sw": 87.08, "massive/am": 105.15, "massive/ta": 113.05, "massive/ru": 108.36, "wmt/en": 123.56, "wmt/hi_IN": 170.64, "wmt/ar_EG": 129.84, "wmt/zh_CN": 148.06, "wmt/sw_KE": 154.62, "wmt/zu_ZA": 144.48, "wmt/ta_IN": 153.96, "wmt/ru_RU": 145.76, "wmt/ja_JP": 158.66, "wmt/fil_PH": 141.17, "sms_bpc": 3.3008, "t": 301.0}
+{"step": 1900, "loss_bpb": 2.021, "lr": 0.0015, "bytes_per_s": 398295, "seen": 120990453, "qat": false, "t": 303.8}
+{"step": 2000, "loss_bpb": 2.4779, "lr": 0.0015, "bytes_per_s": 398476, "seen": 127373845, "qat": false, "t": 319.7}
+{"step": 2100, "loss_bpb": 1.9509, "lr": 0.0015, "bytes_per_s": 399005, "seen": 133750131, "qat": false, "t": 335.2}
+{"step": 2200, "loss_bpb": 2.0561, "lr": 0.0015, "bytes_per_s": 399384, "seen": 140128484, "qat": false, "t": 350.9}
+{"step": 2300, "loss_bpb": 2.3684, "lr": 0.0015, "bytes_per_s": 399778, "seen": 146514856, "qat": false, "t": 366.5}
+{"step": 2400, "loss_bpb": 1.982, "lr": 0.0015, "bytes_per_s": 400290, "seen": 152914736, "qat": false, "t": 382.0}
+{"step": 2500, "loss_bpb": 1.8778, "lr": 0.0015, "bytes_per_s": 400501, "seen": 159275331, "qat": false, "t": 397.7}
+{"step": 2600, "loss_bpb": 2.2921, "lr": 0.0015, "bytes_per_s": 400808, "seen": 165590329, "qat": false, "t": 413.1}
+{"step": 2700, "loss_bpb": 2.3676, "lr": 0.0015, "bytes_per_s": 400717, "seen": 171979142, "qat": false, "t": 429.2}
+{"step": 2800, "loss_bpb": 2.2927, "lr": 0.0015, "bytes_per_s": 400514, "seen": 178318846, "qat": false, "t": 445.2}
+{"event": "eval", "step": 2834, "qat": false, "sms": 216.84, "massive/en": 87.84, "massive/hi": 95.9, "massive/ar": 82.27, "massive/zh-CN": 89.44, "massive/sw": 82.25, "massive/am": 98.82, "massive/ta": 110.33, "massive/ru": 103.53, "wmt/en": 119.96, "wmt/hi_IN": 165.13, "wmt/ar_EG": 125.93, "wmt/zh_CN": 141.83, "wmt/sw_KE": 151.66, "wmt/zu_ZA": 139.44, "wmt/ta_IN": 150.12, "wmt/ru_RU": 139.31, "wmt/ja_JP": 153.56, "wmt/fil_PH": 138.07, "sms_bpc": 3.2475, "t": 451.1}
+{"step": 2900, "loss_bpb": 2.1399, "lr": 0.0015, "bytes_per_s": 400213, "seen": 184662653, "qat": false, "t": 461.4}
+{"step": 3000, "loss_bpb": 1.8471, "lr": 0.0015, "bytes_per_s": 400522, "seen": 191003692, "qat": false, "t": 476.9}
+{"step": 3100, "loss_bpb": 2.046, "lr": 0.0015, "bytes_per_s": 401016, "seen": 197408862, "qat": false, "t": 492.3}
+{"step": 3200, "loss_bpb": 2.0713, "lr": 0.0015, "bytes_per_s": 401310, "seen": 203792094, "qat": false, "t": 507.8}
+{"step": 3300, "loss_bpb": 1.5268, "lr": 0.0015, "bytes_per_s": 401402, "seen": 210122707, "qat": false, "t": 523.5}
+{"step": 3400, "loss_bpb": 1.8167, "lr": 0.0015, "bytes_per_s": 401438, "seen": 216466213, "qat": false, "t": 539.2}
+{"step": 3500, "loss_bpb": 2.0252, "lr": 0.0015, "bytes_per_s": 401380, "seen": 222858554, "qat": false, "t": 555.2}
+{"step": 3600, "loss_bpb": 1.964, "lr": 0.0015, "bytes_per_s": 401544, "seen": 229225698, "qat": false, "t": 570.9}
+{"step": 3700, "loss_bpb": 1.7762, "lr": 0.0015, "bytes_per_s": 401344, "seen": 235606412, "qat": false, "t": 587.0}
+{"event": "eval", "step": 3784, "qat": false, "sms": 212.56, "massive/en": 84.9, "massive/hi": 91.17, "massive/ar": 79.47, "massive/zh-CN": 88.67, "massive/sw": 77.39, "massive/am": 93.43, "massive/ta": 102.08, "massive/ru": 98.93, "wmt/en": 116.82, "wmt/hi_IN": 161.53, "wmt/ar_EG": 124.72, "wmt/zh_CN": 139.58, "wmt/sw_KE": 148.02, "wmt/zu_ZA": 135.84, "wmt/ta_IN": 145.97, "wmt/ru_RU": 133.69, "wmt/ja_JP": 151.97, "wmt/fil_PH": 136.34, "sms_bpc": 3.1834, "t": 601.0}
+{"step": 3800, "loss_bpb": 2.3671, "lr": 0.0015, "bytes_per_s": 400934, "seen": 241965875, "qat": false, "t": 603.5}
+{"step": 3900, "loss_bpb": 2.1292, "lr": 0.0015, "bytes_per_s": 400998, "seen": 248333188, "qat": false, "t": 619.3}
+{"step": 4000, "loss_bpb": 1.4369, "lr": 0.0015, "bytes_per_s": 401098, "seen": 254700725, "qat": false, "t": 635.0}
+{"step": 4100, "loss_bpb": 1.621, "lr": 0.0015, "bytes_per_s": 401267, "seen": 261054207, "qat": false, "t": 650.6}
+{"step": 4200, "loss_bpb": 1.4708, "lr": 0.0015, "bytes_per_s": 401412, "seen": 267423199, "qat": false, "t": 666.2}
+{"step": 4300, "loss_bpb": 2.3705, "lr": 0.0015, "bytes_per_s": 401383, "seen": 273811266, "qat": false, "t": 682.2}
+{"step": 4400, "loss_bpb": 2.6707, "lr": 0.0015, "bytes_per_s": 401474, "seen": 280222177, "qat": false, "t": 698.0}
+{"step": 4500, "loss_bpb": 2.0705, "lr": 0.0015, "bytes_per_s": 401353, "seen": 286500654, "qat": false, "t": 713.8}
+{"step": 4600, "loss_bpb": 1.6627, "lr": 0.0015, "bytes_per_s": 401370, "seen": 292864046, "qat": false, "t": 729.7}
+{"step": 4700, "loss_bpb": 1.5382, "lr": 0.0015, "bytes_per_s": 401374, "seen": 299234014, "qat": false, "t": 745.5}
+{"event": "eval", "step": 4731, "qat": false, "sms": 208.89, "massive/en": 82.58, "massive/hi": 89.0, "massive/ar": 78.77, "massive/zh-CN": 86.5, "massive/sw": 76.41, "massive/am": 97.91, "massive/ta": 101.21, "massive/ru": 97.73, "wmt/en": 114.36, "wmt/hi_IN": 157.45, "wmt/ar_EG": 123.81, "wmt/zh_CN": 137.98, "wmt/sw_KE": 147.98, "wmt/zu_ZA": 135.0, "wmt/ta_IN": 141.68, "wmt/ru_RU": 132.96, "wmt/ja_JP": 149.16, "wmt/fil_PH": 132.55, "sms_bpc": 3.1285, "t": 751.0}
+{"step": 4800, "loss_bpb": 1.9916, "lr": 0.0015, "bytes_per_s": 401144, "seen": 305634480, "qat": false, "t": 761.9}
+{"step": 4900, "loss_bpb": 2.9182, "lr": 0.0015, "bytes_per_s": 401262, "seen": 312010660, "qat": false, "t": 777.6}
+{"step": 5000, "loss_bpb": 2.351, "lr": 0.0015, "bytes_per_s": 401292, "seen": 318394828, "qat": false, "t": 793.4}
+{"step": 5100, "loss_bpb": 2.0077, "lr": 0.0015, "bytes_per_s": 401395, "seen": 324706541, "qat": false, "t": 808.9}
+{"step": 5200, "loss_bpb": 1.9665, "lr": 0.0015, "bytes_per_s": 401436, "seen": 330979792, "qat": false, "t": 824.5}
+{"step": 5300, "loss_bpb": 1.8911, "lr": 0.0015, "bytes_per_s": 401668, "seen": 337390841, "qat": false, "t": 840.0}
+{"step": 5400, "loss_bpb": 2.0052, "lr": 0.0015, "bytes_per_s": 401826, "seen": 343717801, "qat": false, "t": 855.4}
+{"step": 5500, "loss_bpb": 1.5126, "lr": 0.0015, "bytes_per_s": 401959, "seen": 350089036, "qat": false, "t": 871.0}
+{"step": 5600, "loss_bpb": 2.4546, "lr": 0.0015, "bytes_per_s": 401946, "seen": 356455754, "qat": false, "t": 886.8}
+{"event": "eval", "step": 5686, "qat": false, "sms": 207.6, "massive/en": 81.97, "massive/hi": 86.71, "massive/ar": 78.38, "massive/zh-CN": 85.19, "massive/sw": 75.31, "massive/am": 90.04, "massive/ta": 96.84, "massive/ru": 95.94, "wmt/en": 113.98, "wmt/hi_IN": 157.6, "wmt/ar_EG": 122.86, "wmt/zh_CN": 137.14, "wmt/sw_KE": 146.7, "wmt/zu_ZA": 135.11, "wmt/ta_IN": 140.38, "wmt/ru_RU": 133.08, "wmt/ja_JP": 146.96, "wmt/fil_PH": 133.59, "sms_bpc": 3.1092, "t": 901.1}
+{"step": 5700, "loss_bpb": 2.0029, "lr": 0.0015, "bytes_per_s": 401710, "seen": 362849402, "qat": false, "t": 903.3}
+{"step": 5800, "loss_bpb": 1.3972, "lr": 0.0015, "bytes_per_s": 401789, "seen": 369235654, "qat": false, "t": 919.0}
+{"step": 5900, "loss_bpb": 1.5298, "lr": 0.0015, "bytes_per_s": 401980, "seen": 375588117, "qat": false, "t": 934.3}
+{"step": 6000, "loss_bpb": 1.9385, "lr": 0.0015, "bytes_per_s": 401934, "seen": 381945037, "qat": false, "t": 950.3}
+{"step": 6100, "loss_bpb": 1.909, "lr": 0.0015, "bytes_per_s": 402063, "seen": 388328989, "qat": false, "t": 965.8}
+{"step": 6200, "loss_bpb": 2.1638, "lr": 0.0015, "bytes_per_s": 402168, "seen": 394717797, "qat": false, "t": 981.5}
+{"step": 6300, "loss_bpb": 3.3986, "lr": 0.0015, "bytes_per_s": 402286, "seen": 401103363, "qat": false, "t": 997.1}
+{"step": 6400, "loss_bpb": 1.6323, "lr": 0.0015, "bytes_per_s": 402456, "seen": 407440857, "qat": false, "t": 1012.4}
+{"step": 6500, "loss_bpb": 1.9407, "lr": 0.0015, "bytes_per_s": 402447, "seen": 413813064, "qat": false, "t": 1028.2}
+{"step": 6600, "loss_bpb": 2.1904, "lr": 0.0015, "bytes_per_s": 402607, "seen": 420210387, "qat": false, "t": 1043.7}
+{"event": "eval", "step": 6639, "qat": false, "sms": 204.49, "massive/en": 78.76, "massive/hi": 82.69, "massive/ar": 76.39, "massive/zh-CN": 83.8, "massive/sw": 72.79, "massive/am": 88.47, "massive/ta": 99.71, "massive/ru": 94.58, "wmt/en": 111.93, "wmt/hi_IN": 154.12, "wmt/ar_EG": 121.69, "wmt/zh_CN": 136.8, "wmt/sw_KE": 145.56, "wmt/zu_ZA": 132.08, "wmt/ta_IN": 142.9, "wmt/ru_RU": 131.87, "wmt/ja_JP": 147.36, "wmt/fil_PH": 130.18, "sms_bpc": 3.0625, "t": 1051.1}
+{"step": 6700, "loss_bpb": 1.927, "lr": 0.001465, "bytes_per_s": 402170, "seen": 426599824, "qat": false, "t": 1060.7}
+{"step": 6800, "loss_bpb": 2.0551, "lr": 0.001413, "bytes_per_s": 402327, "seen": 432968711, "qat": false, "t": 1076.2}
+{"step": 6900, "loss_bpb": 1.9966, "lr": 0.001361, "bytes_per_s": 402402, "seen": 439366523, "qat": false, "t": 1091.9}
+{"step": 7000, "loss_bpb": 2.4099, "lr": 0.001308, "bytes_per_s": 402365, "seen": 445714266, "qat": false, "t": 1107.7}
+{"step": 7100, "loss_bpb": 1.6487, "lr": 0.001257, "bytes_per_s": 402528, "seen": 452090294, "qat": false, "t": 1123.1}
+{"step": 7200, "loss_bpb": 1.6568, "lr": 0.001205, "bytes_per_s": 402586, "seen": 458450741, "qat": false, "t": 1138.8}
+{"step": 7300, "loss_bpb": 1.9055, "lr": 0.001153, "bytes_per_s": 402668, "seen": 464792018, "qat": false, "t": 1154.3}
+{"step": 7400, "loss_bpb": 1.9277, "lr": 0.001099, "bytes_per_s": 402516, "seen": 471181432, "qat": false, "t": 1170.6}
+{"step": 7500, "loss_bpb": 1.9827, "lr": 0.001043, "bytes_per_s": 402230, "seen": 477565681, "qat": false, "t": 1187.3}
+{"event": "eval", "step": 7577, "qat": false, "sms": 204.78, "massive/en": 77.71, "massive/hi": 82.82, "massive/ar": 75.58, "massive/zh-CN": 81.64, "massive/sw": 70.32, "massive/am": 85.2, "massive/ta": 95.21, "massive/ru": 91.23, "wmt/en": 110.49, "wmt/hi_IN": 152.78, "wmt/ar_EG": 119.88, "wmt/zh_CN": 134.5, "wmt/sw_KE": 141.4, "wmt/zu_ZA": 131.57, "wmt/ta_IN": 138.15, "wmt/ru_RU": 128.08, "wmt/ja_JP": 147.21, "wmt/fil_PH": 129.28, "sms_bpc": 3.0669, "t": 1201.4}
+{"step": 7600, "loss_bpb": 2.0804, "lr": 0.000983, "bytes_per_s": 401438, "seen": 483896075, "qat": false, "t": 1205.4}
+{"step": 7700, "loss_bpb": 1.8142, "lr": 0.000927, "bytes_per_s": 401201, "seen": 490228258, "qat": false, "t": 1221.9}
+{"step": 7800, "loss_bpb": 1.6288, "lr": 0.000872, "bytes_per_s": 400955, "seen": 496607025, "qat": false, "t": 1238.6}
+{"step": 7900, "loss_bpb": 1.8679, "lr": 0.000816, "bytes_per_s": 400711, "seen": 502985151, "qat": false, "t": 1255.2}
+{"step": 8000, "loss_bpb": 1.7138, "lr": 0.000761, "bytes_per_s": 400477, "seen": 509308807, "qat": false, "t": 1271.8}
+{"event": "qat_on", "step": 8019, "t": 1275.0}
+{"step": 8100, "loss_bpb": 1.6207, "lr": 0.000612, "bytes_per_s": 391663, "seen": 515681078, "qat": true, "t": 1316.6}
+{"step": 8200, "loss_bpb": 2.1648, "lr": 0.000555, "bytes_per_s": 391369, "seen": 522045594, "qat": true, "t": 1333.9}
+{"event": "eval", "step": 8296, "qat": true, "sms": 198.69, "massive/en": 75.97, "massive/hi": 78.75, "massive/ar": 73.81, "massive/zh-CN": 79.67, "massive/sw": 67.89, "massive/am": 80.87, "massive/ta": 92.16, "massive/ru": 88.66, "wmt/en": 107.89, "wmt/hi_IN": 148.42, "wmt/ar_EG": 119.93, "wmt/zh_CN": 131.56, "wmt/sw_KE": 141.56, "wmt/zu_ZA": 127.72, "wmt/ta_IN": 133.89, "wmt/ru_RU": 125.1, "wmt/ja_JP": 142.66, "wmt/fil_PH": 126.89, "sms_bpc": 2.9758, "t": 1351.8}
+{"step": 8300, "loss_bpb": 1.927, "lr": 0.000492, "bytes_per_s": 390656, "seen": 528381917, "qat": true, "t": 1352.6}
+{"step": 8400, "loss_bpb": 1.3675, "lr": 0.000435, "bytes_per_s": 390446, "seen": 534785333, "qat": true, "t": 1369.7}
+{"step": 8500, "loss_bpb": 1.6161, "lr": 0.000378, "bytes_per_s": 390266, "seen": 541181819, "qat": true, "t": 1386.7}
+{"step": 8600, "loss_bpb": 1.7432, "lr": 0.000322, "bytes_per_s": 390108, "seen": 547539724, "qat": true, "t": 1403.6}
+{"step": 8700, "loss_bpb": 1.5456, "lr": 0.000265, "bytes_per_s": 389936, "seen": 553921554, "qat": true, "t": 1420.5}
+{"step": 8800, "loss_bpb": 1.8903, "lr": 0.00021, "bytes_per_s": 389811, "seen": 560286590, "qat": true, "t": 1437.3}
+{"step": 8900, "loss_bpb": 2.3736, "lr": 0.000152, "bytes_per_s": 389634, "seen": 566697566, "qat": true, "t": 1454.4}
+{"step": 9000, "loss_bpb": 1.5712, "lr": 9.5e-05, "bytes_per_s": 389381, "seen": 572977956, "qat": true, "t": 1471.5}
+{"step": 9100, "loss_bpb": 1.5676, "lr": 3.8e-05, "bytes_per_s": 389200, "seen": 579386591, "qat": true, "t": 1488.7}
+{"event": "done", "steps": 9167, "seen": 583615923, "hash": "37ba9d5b80b2c414", "float": {"sms": 196.67, "massive/en": 74.42, "massive/hi": 75.94, "massive/ar": 72.53, "massive/zh-CN": 78.14, "massive/sw": 65.48, "massive/am": 77.69, "massive/ta": 88.47, "massive/ru": 85.56, "wmt/en": 105.79, "wmt/hi_IN": 145.37, "wmt/ar_EG": 118.13, "wmt/zh_CN": 129.83, "wmt/sw_KE": 139.19, "wmt/zu_ZA": 126.04, "wmt/ta_IN": 130.75, "wmt/ru_RU": 121.99, "wmt/ja_JP": 139.54, "wmt/fil_PH": 124.68}, "qat": {"sms": 196.98, "massive/en": 74.53, "massive/hi": 76.07, "massive/ar": 72.6, "massive/zh-CN": 78.24, "massive/sw": 65.75, "massive/am": 77.85, "massive/ta": 88.76, "massive/ru": 85.9, "wmt/en": 105.92, "wmt/hi_IN": 145.53, "wmt/ar_EG": 118.19, "wmt/zh_CN": 129.76, "wmt/sw_KE": 139.4, "wmt/zu_ZA": 125.98, "wmt/ta_IN": 131.06, "wmt/ru_RU": 122.34, "wmt/ja_JP": 139.91, "wmt/fil_PH": 124.89}, "sms_bpc_qat": 2.9501, "t": 1503.8}

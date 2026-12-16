@@ -189,8 +189,8 @@ footer{background:var(--hero);color:var(--heroink)}
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
 const MODELS = window.LACONIC_MODELS || [
-  { id: "small", label: "Small · 5 MB", file: "models/small.json", note: "4.9M int8 parameters", default: true },
-  { id: "tiny", label: "Tiny · 0.9 MB", file: "models/tiny.json", note: "0.9M int8 parameters, microcontrollers" },
+  { id: "tiny", label: "Tiny · 0.9 MB", file: "models/tiny.json", note: "small enough for a microcontroller", default: true },
+  { id: "small", label: "Small · 5 MB", file: "models/small.json", note: "for phones and laptops" },
 ];
 const SAMPLES = [
   ["English", "Trapped above the north ridge with 2 others, one has a broken ankle. We have water for a day. Need evacuation."],
