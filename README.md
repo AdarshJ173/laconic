@@ -40,13 +40,19 @@ Laconic closes that gap:
 Mean bytes per message. Every Laconic payload includes its 1-byte header and was decoded
 and checked byte for byte. Test sets were never seen in training.
 
-| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | **Laconic tiny** |
-|---|---|---|---|---|---|---|
-| SMS (300 real messages) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** |
-| WMT24++ social, 55 languages | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** |
+| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | **Laconic tiny** | **Laconic small** |
+|---|---|---|---|---|---|---|---|
+| SMS (300 real messages) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** | **27.3** |
+| WMT24++ social, 55 languages | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** | **19.2** |
 
-Laconic tiny has 0.89M int8 parameters, a 0.9 MB file, and was trained for 11 minutes on
-one RTX 3090. Per-language results are in `bench/results/tiny.txt`.
+| model | int8 params | file | trained | SMS bits/msg |
+|---|---|---|---|---|
+| tiny | 0.89M | 0.9 MB | 11 min, one RTX 3090 | 223.9 |
+| small | 4.9M | 5.0 MB | 11 min (shared GPU) | 207.8 |
+| base | 14.5M | 14.6 MB | 25 min | 197.0 |
+
+Quality improves monotonically with size on every held-out set (`docs/RESULTS.md`).
+All GPU work for this repository cost $0.26. Per-language rows are in `bench/results/`.
 
 - **Equity.** For the same 200 messages, Tamil costs 3.3× English in UTF-8. With Laconic
   the worst language costs 1.4× the best, and the mean over all 55 languages is 21 bytes,
@@ -60,7 +66,7 @@ one RTX 3090. Per-language results are in `bench/results/tiny.txt`.
 
 ## Try it
 
-- **Website.** Type in any language and watch the bytes drop. It decodes a pasted SMS,
+- **Website** (https://claude.ai/artifact/PUj63y58JcXGyf2CFkj7yK). Type in any language and watch the bytes drop. It decodes a pasted SMS,
   and it recomputes the golden digests in your browser to show they match a native
   build bit for bit.
 - **CLI:**
