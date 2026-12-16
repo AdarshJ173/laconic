@@ -21,3 +21,4 @@
 extern crate alloc;
 
 pub mod coder;
+pub mod fixed;
