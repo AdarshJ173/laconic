@@ -1,0 +1,4 @@
+
+TINY byte-LM 3.32M params, trained 900s on CPU (6.5M bytes seen)
+SMS(300): 219.6 bits/msg  3.290 bits/char
+MASSIVE test bits/utterance: {"en": 86.9, "es": 94.4, "ru": 121.9, "ar": 95.6, "hi": 121.5, "zh-CN": 103.1, "sw": 111.3, "am": 129.9, "ta": 129.3, "ja": 119.8}
