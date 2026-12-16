@@ -77,6 +77,18 @@ All GPU work for this repository cost $0.26. Per-language rows are in `bench/res
   target/release/laconic bench  -m model.lcm messages.json
   ```
 
+## Use it from your code
+
+| from | how |
+|---|---|
+| Rust | `laconic-core`: `no_std`, zero dependencies. `Codec::new(&model).encode(text)` |
+| C / C++ / firmware | `include/laconic.h` + `liblaconic_wasm.{a,so}`. See `examples/c/laconic_sms.c` |
+| Python | `bindings/python/laconic.py` (ctypes, no build step): `Laconic("tiny.lcm").to_sms(text)` |
+| JavaScript | `web/laconic.js` + `laconic.wasm` (79 KB, zero imports) |
+| shell | `laconic encode -f sms`, `laconic decode -f sms` |
+
+All five run the same integer engine and produce the same bytes.
+
 ## Layout
 
 | path | what |
