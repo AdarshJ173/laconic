@@ -111,17 +111,88 @@ def sentences(text: str, max_bytes: int, min_bytes: int = 12) -> list[str]:
     return [x for x in out if len(x.encode()) >= min_bytes]
 
 
+class _HttpRangeFile:
+    """Read-only, seekable view of a remote file using HTTP range requests.
+
+    Enough of the file protocol for pyarrow's ParquetFile; fetches 4 MiB
+    blocks, retries rate limiting with exponential backoff, and talks to the
+    Hub's resolve/CDN endpoints (generous limits) rather than its API.
+    """
+
+    BLOCK = 1 << 22
+
+    def __init__(self, url: str):
+        self.url, self.pos, self.blocks = url, 0, {}
+        self.size = int(self._get(0, 0)[1])
+
+    def _get(self, lo: int, hi: int):
+        import time
+        import urllib.error
+        import urllib.request
+
+        for attempt in range(8):
+            req = urllib.request.Request(self.url, headers={"Range": f"bytes={lo}-{hi}", "User-Agent": "laconic-data/0.1"})
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    total = r.headers.get("Content-Range", "/").split("/")[-1]
+                    return r.read(), total
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    raise FileNotFoundError(self.url) from e
+                if e.code not in (429, 500, 502, 503, 504):
+                    raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                pass
+            time.sleep(min(60.0, 2.0 ** attempt))
+        raise IOError(f"giving up on {self.url}")
+
+    def _block(self, i: int) -> bytes:
+        if i not in self.blocks:
+            lo = i * self.BLOCK
+            self.blocks[i] = self._get(lo, min(self.size, lo + self.BLOCK) - 1)[0]
+        return self.blocks[i]
+
+    def read(self, n: int = -1) -> bytes:
+        end = self.size if n is None or n < 0 else min(self.size, self.pos + n)
+        out = bytearray()
+        while self.pos < end:
+            i, off = divmod(self.pos, self.BLOCK)
+            chunk = self._block(i)[off : off + end - self.pos]
+            out += chunk
+            self.pos += len(chunk)
+        return bytes(out)
+
+    def seek(self, off: int, whence: int = 0) -> int:
+        self.pos = off if whence == 0 else (self.pos + off if whence == 1 else self.size + off)
+        return self.pos
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seekable(self) -> bool:
+        return True
+
+    def readable(self) -> bool:
+        return True
+
+    @property
+    def closed(self) -> bool:
+        return False
+
+    def close(self):
+        self.blocks.clear()
+
+
 def _hf_parquet_rows(repo: str, path: str, columns: list[str], row_groups: int | None = None):
     """Read rows from a Hub parquet file with HTTP range requests."""
     import pyarrow.parquet as pq
-    from huggingface_hub import HfFileSystem
 
-    fs = HfFileSystem()
-    with fs.open(f"datasets/{repo}/{path}", "rb", block_size=1 << 22) as f:
-        pf = pq.ParquetFile(f)
-        n = pf.num_row_groups if row_groups is None else min(row_groups, pf.num_row_groups)
-        for g in range(n):
-            yield from pf.read_row_group(g, columns=columns).to_pylist()
+    f = _HttpRangeFile(f"https://huggingface.co/datasets/{repo}/resolve/main/{path}")
+    pf = pq.ParquetFile(f)
+    n = pf.num_row_groups if row_groups is None else min(row_groups, pf.num_row_groups)
+    for g in range(n):
+        yield from pf.read_row_group(g, columns=columns).to_pylist()
+    f.close()
 
 
 def load_wildchat(max_bytes: int, shards: int = 2) -> list[tuple[str, str]]:
@@ -156,7 +227,7 @@ def load_tweets() -> list[tuple[str, str]]:
     return pairs
 
 
-def load_fineweb2(max_bytes: int, skip: set[str], per_lang: int = 3000, workers: int = 32) -> list[tuple[str, str]]:
+def load_fineweb2(max_bytes: int, skip: set[str], per_lang: int = 3000, workers: int = 12) -> list[tuple[str, str]]:
     """Sentence-split samples from FineWeb-2's test split for every language not in ``skip``."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -174,6 +245,8 @@ def load_fineweb2(max_bytes: int, skip: set[str], per_lang: int = 3000, workers:
                 out += sentences(r["text"], max_bytes)
                 if len(out) >= per_lang:
                     break
+        except FileNotFoundError:
+            pass  # some languages have no test split
         except Exception as e:  # noqa: BLE001
             _log("skip fineweb2", d, type(e).__name__)
         return [(norm_lang(d), t) for t in out[:per_lang]]
@@ -357,17 +430,19 @@ class BucketSampler:
 
 
 def make_batch(corpus: Corpus, ids: list[int], bos: int, eos: int, pad: int):
+    """[B, T] int64 tensor: BOS, message bytes, EOS, then padding."""
     import torch
 
-    msgs = [corpus.message(i) for i in ids]
-    T = max(len(m) for m in msgs) + 2
-    x = torch.full((len(msgs), T), pad, dtype=torch.long)
-    for r, m in enumerate(msgs):
-        x[r, 0] = bos
-        if m:
-            x[r, 1 : 1 + len(m)] = torch.frombuffer(bytearray(m), dtype=torch.uint8).long()
-        x[r, 1 + len(m)] = eos
-    return x
+    off = corpus.offsets
+    lens = off[np.asarray(ids) + 1] - off[np.asarray(ids)]
+    T = int(lens.max()) + 2
+    x = np.full((len(ids), T), pad, dtype=np.int64)
+    x[:, 0] = bos
+    for r, i in enumerate(ids):
+        n = int(lens[r])
+        x[r, 1 : 1 + n] = corpus.data[off[i] : off[i] + n]
+        x[r, 1 + n] = eos
+    return torch.from_numpy(x)
 
 
 if __name__ == "__main__":
