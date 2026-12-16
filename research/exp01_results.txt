@@ -1,0 +1,13 @@
+n=300 messages (UCI SMS Spam Collection, ham only, 5-200 bytes, seed 0), mean 66.8 chars
+ideal code length = sum of -log2 p(token) incl. BOS conditioning and an EOS symbol
+method                                                bits/msg bits/char  vs raw
+raw                                                      535.0     8.012   1.00x
+zstd                                                     520.7     7.799   1.03x
+zlib                                                     519.2     7.776   1.03x
+brotli                                                   457.8     6.856   1.17x
+smaz                                                     372.0     5.572   1.44x
+unishox2                                                 349.0     5.227   1.53x
+LM:openai-community/gpt2 (124M)                          157.9     2.365   3.39x
+LM:Qwen/Qwen2.5-0.5B (494M)                              156.3     2.341   3.42x
+LM:HuggingFaceTB/SmolLM2-135M (135M)                     155.1     2.323   3.45x
+LM:HuggingFaceTB/SmolLM2-360M (362M)                     149.1     2.233   3.59x
