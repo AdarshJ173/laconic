@@ -16,7 +16,7 @@
 --deep:light-dark(#141110,#050302);--deepink:#f4eee9}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:61px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:800}
 h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.01em}
@@ -28,7 +28,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-nav{position:sticky;top:0;z-index:5;background:var(--hero);color:var(--heroink);padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--heroink) 18%,transparent)}
+nav.band{position:sticky;top:0;z-index:5;background:var(--hero);color:var(--heroink);padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--heroink) 18%,transparent)}
 nav .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 nav b{font:800 28px/1 "Barlow Condensed",sans-serif;margin-right:auto}
 nav a{text-decoration:none;font-weight:600;padding:8px 2px}
