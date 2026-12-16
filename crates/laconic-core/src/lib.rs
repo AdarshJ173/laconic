@@ -20,5 +20,6 @@
 
 extern crate alloc;
 
+pub mod cdf;
 pub mod coder;
 pub mod fixed;
