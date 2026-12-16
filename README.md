@@ -35,26 +35,28 @@ Laconic closes that gap:
   - Core crate: zero dependencies, `forbid(unsafe_code)`.
   - WASM build: 78 KB with SIMD.
 
-## Results (so far)
+## Results
 
-Mean bytes per message. Every Laconic payload includes the header and is decoded and
-checked byte-for-byte. Test sets were never seen in training.
+Mean bytes per message. Every Laconic payload includes its 1-byte header and was decoded
+and checked byte for byte. Test sets were never seen in training.
 
-| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | **Laconic** |
+| set | UTF-8 | brotli-11 | zstd-19 + 64K dict | unishox2 | smaz | **Laconic tiny** |
 |---|---|---|---|---|---|---|
-| SMS (300 real messages) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **38.6** |
-| WMT24++ social, 55 languages | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **27.2** |
+| SMS (300 real messages) | 66.9 | 57.2 | 55.7 | 43.6 | 46.5 | **29.3** |
+| WMT24++ social, 55 languages | 59.9 | 52.9 | 47.2 | 35.4 | 60.6 | **20.6** |
 
-These figures come from the 0.49M-parameter CPU smoke model (2 minutes of CPU training).
-GPU-trained models are in progress, and this table will be regenerated from
-`bench/results/`.
+Laconic tiny has 0.89M int8 parameters, a 0.9 MB file, and was trained for 11 minutes on
+one RTX 3090. Per-language results are in `bench/results/tiny.txt`.
 
-**Equity.** For the same 200 messages:
-- In UTF-8, Tamil costs 3.3× English; with Laconic the worst language costs 1.6×.
-- Laconic's mean across all 55 languages is 27 bytes, versus 60 in UTF-8.
-
-Parity: the integer engine's ideal code length matches the PyTorch QAT model to within
-0.15%, and the arithmetic coder adds 2.8 bits per message.
+- **Equity.** For the same 200 messages, Tamil costs 3.3× English in UTF-8. With Laconic
+  the worst language costs 1.4× the best, and the mean over all 55 languages is 21 bytes,
+  versus 60 in UTF-8.
+- **Integer inference costs nothing.** Quantisation-aware training ends 0.06% above the
+  float model (223.93 vs 223.79 bits per SMS). The integer engine's ideal code length
+  matches PyTorch to within 0.15%, and the arithmetic coder adds 2.8 bits per message.
+- **Same bits everywhere.**
+  - On 300 SMS, logit digests from the WASM build match the native x86-64 build 300/300.
+  - The core suite passes on aarch64 and big-endian s390x.
 
 ## Try it
 
