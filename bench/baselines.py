@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import subprocess
 import sys
@@ -107,11 +108,14 @@ def main():
         probe = "zstd dictionary round trip check"
         assert dz.decompress(zc.compress(probe.encode()), max_output_size=1 << 16).decode() == probe
 
-    sets = load_sets(a.sets)
+    sets = {k: [m for m in v if m] for k, v in load_sets(a.sets).items()}
+    # the Rust codec is single-threaded: run one subprocess per set, all cores busy
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+        coded = dict(zip(sets, ex.map(lambda m: laconic_sizes(a.cli, a.model, m), sets.values())))
     results = {}
     for name, msgs in sets.items():
-        msgs = [m for m in msgs if m]
-        framed, bare = laconic_sizes(a.cli, a.model, msgs)
+        framed, bare = coded[name]
         row = {
             "n": len(msgs),
             "chars": sum(len(m) for m in msgs) / len(msgs),

@@ -8,7 +8,7 @@ py=${PY:-/home/user/research/.venv/bin/python}
 cli=target/release/laconic
 
 cargo build -q --release -p laconic-cli
-$cli info -m "$lcm"
+$cli info "$lcm"
 # `laconic sizes` (inside baselines.py) decodes every payload and fails on any mismatch
 
 $py - "$lcm" "web/models/$id.json" <<'EOF'
