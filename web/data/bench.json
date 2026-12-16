@@ -1,0 +1,386 @@
+{
+ "title": "In UTF-8 the same sentence costs up to 3.3× more by language. With Laconic, 1.6×.",
+ "lede": "The same 200 social-media messages, professionally translated into 55 languages (WMT24++, never seen in training). Tamil pays 3.3× English in UTF-8; Laconic sends every language in 27 bytes on average, versus 60.",
+ "note": "Bars: mean bytes per message. Laconic sizes are real payloads with the 1-byte header, all decoded and verified.",
+ "languages": [
+  {
+   "code": "en",
+   "name": "English",
+   "utf8": 39.335,
+   "laconic": 23.09
+  },
+  {
+   "code": "ar_EG",
+   "name": "Arabic (Egypt)",
+   "utf8": 60.425,
+   "laconic": 23.71
+  },
+  {
+   "code": "ar_SA",
+   "name": "Arabic (Saudi)",
+   "utf8": 60.095,
+   "laconic": 23.925
+  },
+  {
+   "code": "bg_BG",
+   "name": "Bulgarian",
+   "utf8": 68.675,
+   "laconic": 26.79
+  },
+  {
+   "code": "bn_IN",
+   "name": "Bengali",
+   "utf8": 93.0,
+   "laconic": 28.405
+  },
+  {
+   "code": "ca_ES",
+   "name": "Catalan",
+   "utf8": 43.125,
+   "laconic": 24.745
+  },
+  {
+   "code": "cs_CZ",
+   "name": "Czech",
+   "utf8": 42.94,
+   "laconic": 28.1
+  },
+  {
+   "code": "da_DK",
+   "name": "Danish",
+   "utf8": 44.74,
+   "laconic": 25.89
+  },
+  {
+   "code": "de_DE",
+   "name": "German",
+   "utf8": 46.1,
+   "laconic": 26.82
+  },
+  {
+   "code": "el_GR",
+   "name": "Greek",
+   "utf8": 76.5,
+   "laconic": 30.195
+  },
+  {
+   "code": "es_MX",
+   "name": "Spanish (Mexico)",
+   "utf8": 45.0,
+   "laconic": 25.22
+  },
+  {
+   "code": "et_EE",
+   "name": "Estonian",
+   "utf8": 41.47,
+   "laconic": 25.075
+  },
+  {
+   "code": "fa_IR",
+   "name": "Persian",
+   "utf8": 70.08,
+   "laconic": 27.45
+  },
+  {
+   "code": "fi_FI",
+   "name": "Finnish",
+   "utf8": 42.265,
+   "laconic": 24.615
+  },
+  {
+   "code": "fil_PH",
+   "name": "Filipino",
+   "utf8": 43.78,
+   "laconic": 23.49
+  },
+  {
+   "code": "fr_CA",
+   "name": "French (Canada)",
+   "utf8": 47.655,
+   "laconic": 27.115
+  },
+  {
+   "code": "fr_FR",
+   "name": "French",
+   "utf8": 46.39,
+   "laconic": 26.605
+  },
+  {
+   "code": "gu_IN",
+   "name": "Gujarati",
+   "utf8": 100.67,
+   "laconic": 30.055
+  },
+  {
+   "code": "he_IL",
+   "name": "Hebrew",
+   "utf8": 52.73,
+   "laconic": 22.21
+  },
+  {
+   "code": "hi_IN",
+   "name": "Hindi",
+   "utf8": 109.295,
+   "laconic": 32.05
+  },
+  {
+   "code": "hr_HR",
+   "name": "Croatian",
+   "utf8": 41.485,
+   "laconic": 25.49
+  },
+  {
+   "code": "hu_HU",
+   "name": "Hungarian",
+   "utf8": 43.13,
+   "laconic": 26.685
+  },
+  {
+   "code": "id_ID",
+   "name": "Indonesian",
+   "utf8": 44.14,
+   "laconic": 24.095
+  },
+  {
+   "code": "is_IS",
+   "name": "Icelandic",
+   "utf8": 49.38,
+   "laconic": 29.83
+  },
+  {
+   "code": "it_IT",
+   "name": "Italian",
+   "utf8": 42.57,
+   "laconic": 24.005
+  },
+  {
+   "code": "ja_JP",
+   "name": "Japanese",
+   "utf8": 54.18,
+   "laconic": 27.625
+  },
+  {
+   "code": "kn_IN",
+   "name": "Kannada",
+   "utf8": 110.07,
+   "laconic": 31.56
+  },
+  {
+   "code": "ko_KR",
+   "name": "Korean",
+   "utf8": 50.085,
+   "laconic": 29.0
+  },
+  {
+   "code": "lt_LT",
+   "name": "Lithuanian",
+   "utf8": 43.28,
+   "laconic": 26.455
+  },
+  {
+   "code": "lv_LV",
+   "name": "Latvian",
+   "utf8": 42.695,
+   "laconic": 26.88
+  },
+  {
+   "code": "ml_IN",
+   "name": "Malayalam",
+   "utf8": 119.47,
+   "laconic": 33.055
+  },
+  {
+   "code": "mr_IN",
+   "name": "Marathi",
+   "utf8": 100.045,
+   "laconic": 29.845
+  },
+  {
+   "code": "nl_NL",
+   "name": "Dutch",
+   "utf8": 45.375,
+   "laconic": 26.37
+  },
+  {
+   "code": "no_NO",
+   "name": "Norwegian",
+   "utf8": 41.375,
+   "laconic": 24.02
+  },
+  {
+   "code": "pa_IN",
+   "name": "Punjabi",
+   "utf8": 101.735,
+   "laconic": 31.27
+  },
+  {
+   "code": "pl_PL",
+   "name": "Polish",
+   "utf8": 49.075,
+   "laconic": 30.89
+  },
+  {
+   "code": "pt_BR",
+   "name": "Portuguese (Brazil)",
+   "utf8": 43.195,
+   "laconic": 24.61
+  },
+  {
+   "code": "pt_PT",
+   "name": "Portuguese",
+   "utf8": 43.85,
+   "laconic": 24.745
+  },
+  {
+   "code": "ro_RO",
+   "name": "Romanian",
+   "utf8": 45.71,
+   "laconic": 28.51
+  },
+  {
+   "code": "ru_RU",
+   "name": "Russian",
+   "utf8": 71.145,
+   "laconic": 27.415
+  },
+  {
+   "code": "sk_SK",
+   "name": "Slovak",
+   "utf8": 44.21,
+   "laconic": 28.2
+  },
+  {
+   "code": "sl_SI",
+   "name": "Slovenian",
+   "utf8": 41.645,
+   "laconic": 25.575
+  },
+  {
+   "code": "sr_RS",
+   "name": "Serbian",
+   "utf8": 62.06,
+   "laconic": 25.175
+  },
+  {
+   "code": "sv_SE",
+   "name": "Swedish",
+   "utf8": 43.8,
+   "laconic": 25.18
+  },
+  {
+   "code": "sw_KE",
+   "name": "Swahili (Kenya)",
+   "utf8": 45.005,
+   "laconic": 24.725
+  },
+  {
+   "code": "sw_TZ",
+   "name": "Swahili (Tanzania)",
+   "utf8": 42.805,
+   "laconic": 23.795
+  },
+  {
+   "code": "ta_IN",
+   "name": "Tamil",
+   "utf8": 130.605,
+   "laconic": 34.915
+  },
+  {
+   "code": "te_IN",
+   "name": "Telugu",
+   "utf8": 115.35,
+   "laconic": 32.775
+  },
+  {
+   "code": "th_TH",
+   "name": "Thai",
+   "utf8": 97.67,
+   "laconic": 29.8
+  },
+  {
+   "code": "tr_TR",
+   "name": "Turkish",
+   "utf8": 44.86,
+   "laconic": 26.45
+  },
+  {
+   "code": "uk_UA",
+   "name": "Ukrainian",
+   "utf8": 71.625,
+   "laconic": 28.55
+  },
+  {
+   "code": "ur_PK",
+   "name": "Urdu",
+   "utf8": 73.33,
+   "laconic": 29.15
+  },
+  {
+   "code": "vi_VN",
+   "name": "Vietnamese",
+   "utf8": 56.37,
+   "laconic": 27.87
+  },
+  {
+   "code": "zh_CN",
+   "name": "Chinese (Simplified)",
+   "utf8": 42.985,
+   "laconic": 28.92
+  },
+  {
+   "code": "zh_TW",
+   "name": "Chinese (Traditional)",
+   "utf8": 41.03,
+   "laconic": 28.11
+  },
+  {
+   "code": "zu_ZA",
+   "name": "Zulu",
+   "utf8": 44.96,
+   "laconic": 26.135
+  }
+ ],
+ "methods": [
+  {
+   "key": "utf8",
+   "label": "UTF-8"
+  },
+  {
+   "key": "brotli",
+   "label": "Brotli 11"
+  },
+  {
+   "key": "zstd_dict",
+   "label": "zstd 19 + dictionary"
+  },
+  {
+   "key": "unishox2",
+   "label": "Unishox2"
+  },
+  {
+   "key": "laconic",
+   "label": "Laconic"
+  }
+ ],
+ "sets": [
+  {
+   "label": "Real English SMS (300)",
+   "utf8": 66.87333333333333,
+   "brotli": 57.223333333333336,
+   "zstd_dict": 55.733333333333334,
+   "unishox2": 43.626666666666665,
+   "laconic": 38.596666666666664
+  },
+  {
+   "label": "WMT24++ social, 56 languages (200 each)",
+   "utf8": 59.903035714285714,
+   "brotli": 52.919464285714284,
+   "zstd_dict": 47.24303571428572,
+   "unishox2": 35.40857142857143,
+   "smaz": 60.60321428571429,
+   "laconic": 27.200625
+  }
+ ],
+ "numNote": "zstd uses a 64 KiB dictionary trained on Laconic's own training corpus, magicless frames and no checksum: the strongest classical setting for short messages. Unishox2 is what Meshtastic uses for text. Brotli includes its built-in dictionary.",
+ "numTitle": "1.7× smaller than plain text on real SMS; 1.1× smaller than Meshtastic's compressor"
+}
