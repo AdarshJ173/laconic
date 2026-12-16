@@ -276,3 +276,28 @@ mod tests {
         assert_eq!(r, 3 << 16);
     }
 }
+
+/// FNV-1a-64 over every logit the engine produces while reading BOS and then
+/// `text` (truncated to the context). Two platforms agree on this value if and
+/// only if their engines are bit-identical on this input, which makes it the
+/// natural cross-platform determinism check.
+pub fn logit_digest(model: &Model, text: &[u8]) -> u64 {
+    let mut s = Session::new(model);
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut feed = |logits: &[i32]| {
+        for &l in logits {
+            for b in l.to_le_bytes() {
+                h ^= b as u64;
+                h = h.wrapping_mul(0x0000_0100_0000_01b3);
+            }
+        }
+    };
+    feed(s.step(crate::model::BOS));
+    for &b in text {
+        if s.is_full() {
+            break;
+        }
+        feed(s.step(b as u16));
+    }
+    h
+}
