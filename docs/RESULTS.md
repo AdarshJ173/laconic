@@ -63,6 +63,10 @@ Per-language rows: `bench/results/{tiny,small}.txt`.
 - The `no_std` core builds for thumbv7em-none-eabihf (Cortex-M4F).
 - With the shipped tiny model, the browser WASM build reproduces the native logit digest
   for 300/300 SMS messages. Every message round-trips through the SMS armour.
+- `scripts/model-determinism.sh {tiny,small}` checks the *trained* models. The golden
+  payloads and full-logit digests are byte-identical across x86-64 (AVX2), aarch64,
+  big-endian s390x and the website's WASM build, and match `web/data/golden-*.json`,
+  which every visitor's browser re-checks. Both models PASS.
 
 ## Cost
 
