@@ -1,7 +1,9 @@
 //! `laconic`: encode, decode, analyse and benchmark with a Laconic model.
 
 use clap::{Parser, Subcommand, ValueEnum};
+use laconic_core::armor;
 use laconic_core::codec::Codec;
+use laconic_core::engine::logit_digest;
 use laconic_core::model::Model;
 use std::io::Read;
 use std::process::ExitCode;
@@ -19,6 +21,8 @@ enum Format {
     Hex,
     Base64,
     Raw,
+    /// GSM-safe base-84 text: paste it into any SMS app (127 bytes per SMS).
+    Sms,
 }
 
 #[derive(Subcommand)]
@@ -62,6 +66,20 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Print "framed bare" payload sizes, one line per message, after checking
+    /// every round trip (used by bench/baselines.py).
+    Sizes {
+        #[arg(short, long)]
+        model: String,
+        file: String,
+    },
+    /// Print the logit digest and bare payload of each message: the values
+    /// every platform must reproduce exactly.
+    Golden {
+        #[arg(short, long)]
+        model: String,
+        file: String,
+    },
 }
 
 fn read_model(path: &str) -> Result<Vec<u8>, String> {
@@ -87,6 +105,7 @@ const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
 fn to_text(bytes: &[u8], f: Format) -> Vec<u8> {
     match f {
         Format::Raw => bytes.to_vec(),
+        Format::Sms => armor::encode(bytes).into_bytes(),
         Format::Hex => bytes.iter().flat_map(|b| format!("{b:02x}").into_bytes()).collect(),
         Format::Base64 => {
             let mut out = Vec::new();
@@ -108,6 +127,7 @@ fn to_text(bytes: &[u8], f: Format) -> Vec<u8> {
 fn from_text(t: &[u8], f: Format) -> Result<Vec<u8>, String> {
     match f {
         Format::Raw => Ok(t.to_vec()),
+        Format::Sms => armor::decode(std::str::from_utf8(t).map_err(|e| e.to_string())?).map_err(|e| e.to_string()),
         Format::Hex => {
             let s: Vec<u8> = t.iter().copied().filter(|c| !c.is_ascii_whitespace()).collect();
             if s.len() % 2 != 0 {
@@ -169,7 +189,12 @@ fn run(cli: Cli) -> Result<(), String> {
             if !matches!(format, Format::Raw) {
                 println!();
             }
-            eprintln!("{} bytes -> {} bytes ({:.2}x)", t.len(), out.len(), t.len() as f64 / out.len().max(1) as f64);
+            eprint!("{} bytes -> {} bytes ({:.2}x)", t.len(), out.len(), t.len() as f64 / out.len().max(1) as f64);
+            if matches!(format, Format::Sms) {
+                let n = s.len();
+                eprint!(", {n} GSM characters = {} SMS", if n <= 160 { 1 } else { n.div_ceil(153) });
+            }
+            eprintln!();
         }
         Cmd::Decode { model, bare, format, data } => {
             let b = read_model(&model)?;
@@ -244,6 +269,40 @@ fn run(cli: Cli) -> Result<(), String> {
                 println!("laconic framed  {:>8.1} bytes/msg", framed as f64 / n);
                 println!("ideal           {:>8.1} bits/msg  (coder overhead {:.2} bits/msg)", ideal / n, bare as f64 * 8.0 / n - ideal / n);
                 println!("all {} round trips verified byte-exact; {:.1} ms/msg (encode+decode+analyse)", msgs.len() - skipped, secs * 1e3 / n);
+            }
+        }
+        Cmd::Sizes { model, file } => {
+            let b = read_model(&model)?;
+            let m = Model::parse(&b).map_err(|e| e.to_string())?;
+            let mut codec = Codec::new(&m);
+            for msg in load_messages(&file)? {
+                let t = msg.as_bytes();
+                let f = codec.encode(t).map_err(|e| e.to_string())?;
+                if codec.decode(&f).map_err(|e| e.to_string())? != t {
+                    return Err(format!("ROUND-TRIP FAILURE on {msg:?}"));
+                }
+                let bare = if t.len() <= codec.max_len() {
+                    let p = codec.encode_bare(t).map_err(|e| e.to_string())?;
+                    if codec.decode_bare(&p).map_err(|e| e.to_string())? != t {
+                        return Err(format!("ROUND-TRIP FAILURE on {msg:?}"));
+                    }
+                    p.len()
+                } else {
+                    f.len()
+                };
+                println!("{} {}", f.len(), bare);
+            }
+        }
+        Cmd::Golden { model, file } => {
+            let b = read_model(&model)?;
+            let m = Model::parse(&b).map_err(|e| e.to_string())?;
+            let mut codec = Codec::new(&m);
+            println!("model {:016x}", m.hash);
+            for msg in load_messages(&file)? {
+                let t = msg.as_bytes();
+                let p = codec.encode_bare(t).map_err(|e| e.to_string())?;
+                let hex: String = p.iter().map(|x| format!("{x:02x}")).collect();
+                println!("{:016x} {hex}", logit_digest(&m, t));
             }
         }
     }
