@@ -1,0 +1,34 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu,s390x-unknown-linux-gnu,wasm32-wasip1,wasm32-unknown-unknown,thumbv7em-none-eabihf
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: cross toolchains
+        run: sudo apt-get update && sudo apt-get install -y qemu-user gcc-aarch64-linux-gnu gcc-s390x-linux-gnu
+      - name: unit tests
+        run: cargo test --workspace --release
+      - name: bit-identical across x86_64, aarch64, s390x (big-endian), wasm32, Cortex-M
+        run: scripts/determinism.sh
+      - name: wasm module builds with zero imports
+        run: |
+          RUSTFLAGS="-C target-feature=+simd128" cargo build --release -p laconic-wasm --target wasm32-unknown-unknown --target-dir target/simd
+          node -e "const m=new WebAssembly.Module(require('fs').readFileSync('target/simd/wasm32-unknown-unknown/release/laconic_wasm.wasm'));if(WebAssembly.Module.imports(m).length)throw new Error('imports')"
+      - name: shipped models decode in wasm exactly as native
+        run: |
+          cargo build --release -p laconic-cli
+          for id in tiny small; do
+            [ -f web/models/$id.json ] || continue
+            node -e "const j=require('./web/models/$id.json');require('fs').writeFileSync('/tmp/$id.lcm',Buffer.from(j.lcm_base64,'base64'))"
+            node -e "const g=require('./web/data/golden-$id.json');console.log(JSON.stringify(g.cases.map(c=>c.text)))" > /tmp/msgs.json
+            target/release/laconic golden -m /tmp/$id.lcm /tmp/msgs.json > /tmp/golden.txt
+            node scripts/wasm-smoke.mjs web/laconic.wasm /tmp/$id.lcm /tmp/golden.txt /tmp/msgs.json
+            # the digests the website checks in the browser must equal today's native ones
+            node -e "const g=require('./web/data/golden-$id.json');const l=require('fs').readFileSync('/tmp/golden.txt','utf8').trim().split('\n').slice(1);g.cases.forEach((c,i)=>{if(l[i].split(' ')[0]!==c.digest)throw new Error('digest '+i)});console.log('$id: website golden digests match')"
+          done
