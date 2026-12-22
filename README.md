@@ -116,4 +116,4 @@ floating point still agree on every bit.
 
 ## License
 
-Apache-2.0 for code. Models are released under the licences of their training data.
+[Apache-2.0](LICENSE) for code. Models are released under the licences of their training data.
